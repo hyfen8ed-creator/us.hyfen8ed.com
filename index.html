@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>US — Unified Source | hyFen8ed</title>
+  <meta name="description" content="US — Unified Source. Truth, Grace, Love. Shared couple source of truth by hyFen8ed." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="US" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+    #appRoot {
+      min-height: 100vh;
+      background-color: var(--us-bg);
+      color: var(--us-fg);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .us-bg { background-color: var(--us-bg); }
+    .us-card { background-color: var(--us-card); }
+    .us-fg { color: var(--us-fg); }
+    .us-muted { color: var(--us-muted); }
+    .us-border { border-color: var(--us-border); }
+
+    .us-accent-text { color: var(--us-accent); }
+    .us-accent-border { border-color: var(--us-accent); }
+    .us-accent-border-soft { border-color: var(--us-accent-border); }
+    .us-accent-tint { background-color: var(--us-accent-tint); }
+    .us-accent-btn {
+      background-color: var(--us-accent-bg);
+      color: var(--us-accent-fg);
+    }
+    .us-accent-btn:hover { opacity: 0.9; }
+    .us-accent-outline {
+      border-color: var(--us-accent-border);
+      color: var(--us-accent);
+      background-color: var(--us-accent-tint);
+    }
+    .us-input:focus { border-color: var(--us-accent); outline: none; }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 var(--us-accent-border); }
+      50% { box-shadow: 0 0 0 8px transparent; }
+    }
+    .mic-listening { animation: pulseRing 1.4s infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+  <div id="appRoot">
+
+    <!-- ===================== COUPLE SIGN-IN / ENTRY VIEW ===================== -->
+    <div id="authView" class="hidden max-w-md mx-auto px-4 py-8 space-y-6 min-w-0">
+      <div class="flex items-center justify-between">
+        <span id="authSyncMode" class="inline-flex items-center gap-1.5 rounded-full border us-border us-card px-3 py-1 text-xs us-muted">
+          <span id="authSyncDot" class="w-2 h-2 rounded-full bg-neutral-400"></span>
+          <span id="authSyncLabel">Local Mode</span>
+        </span>
+        <button onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light/Dark Mode"
+          class="theme-toggle-btn w-9 h-9 rounded-full border us-border us-card flex items-center justify-center us-fg hover:opacity-80 transition-opacity"></button>
+      </div>
+
+      <section class="text-center space-y-2.5">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl us-card border-2 us-accent-border shadow-sm rotate-3 select-none">
+          <span class="font-serif-display text-3xl font-bold tracking-tight us-accent-text -rotate-3">US</span>
+        </div>
+        <div>
+          <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Source</h1>
+          <p class="font-serif-display italic text-sm us-muted mt-1">Truth, Grace, Love</p>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border us-border us-card p-5 space-y-4">
+        <div class="grid grid-cols-2 rounded-xl us-bg border us-border p-1 text-xs font-semibold">
+          <button id="authTabCreate" onclick="setAuthTab('create')" class="py-2 rounded-lg transition-colors">Create Space</button>
+          <button id="authTabJoin" onclick="setAuthTab('join')" class="py-2 rounded-lg transition-colors">Join Couple</button>
+        </div>
+
+        <!-- Create New Space (Custom Code + 4-Digit PIN) -->
+        <form id="authFormCreate" onsubmit="handleCreateSpace(event)" class="space-y-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="font-medium us-muted">Create Your Room Code</label>
+              <button type="button" onclick="fillRandomCode()" class="us-accent-text hover:underline font-medium">Random</button>
+            </div>
+            <input id="createCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8 or US-8084" required
+              class="us-input w-full uppercase font-mono tracking-wider rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
+          </div>
+          <div class="space-y-1">
+            <label class="block font-medium us-muted">4-Digit Private PIN</label>
+            <input id="createPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 numbers (e.g. 1234)" required
+              class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="block font-medium us-muted">Partner 1 Name</label>
+              <input id="createP1Name" type="text" maxlength="24" placeholder="Partner 1"
+                class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
+            </div>
+            <div class="space-y-1">
+              <label class="block font-medium us-muted">Partner 2 Name</label>
+              <input id="createP2Name" type="text" maxlength="24" placeholder="Partner 2"
+                class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="block font-medium us-muted">Which phone is this?</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="createRoleP1" onclick="setCreateRole('p1')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 1</button>
+              <button type="button" id="createRoleP2" onclick="setCreateRole('p2')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 2</button>
+            </div>
+          </div>
+          <button id="createSubmitBtn" type="submit" class="us-accent-btn w-full rounded-xl py-2.5 text-sm font-semibold transition-opacity">
+            Create Couple Space
+          </button>
+        </form>
+
+        <!-- Join Existing Space -->
+        <form id="authFormJoin" onsubmit="handleJoinSpace(event)" class="hidden space-y-3 text-xs">
+          <div class="space-y-1">
+            <label class="block font-medium us-muted">Couple Room Code</label>
+            <input id="joinCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8" required
+              class="us-input w-full uppercase font-mono tracking-wider rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
+          </div>
+          <div class="space-y-1">
+            <label class="block font-medium us-muted">4-Digit Private PIN</label>
+            <input id="joinPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-digit PIN" required
+              class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
+          </div>
+          <div class="space-y-1">
+            <label class="block font-medium us-muted">Sign in as</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="joinRoleP1" onclick="setJoinRole('p1')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 1</button>
+              <button type="button" id="joinRoleP2" onclick="setJoinRole('p2')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 2</button>
+            </div>
+          </div>
+          <button id="joinSubmitBtn" type="submit" class="us-accent-btn w-full rounded-xl py-2.5 text-sm font-semibold transition-opacity">
+            Sign In to Couple Space
+          </button>
+        </form>
+
+        <div class="pt-2 border-t us-border text-center">
+          <button type="button" onclick="enterQuickDemo()" class="text-xs us-accent-text hover:underline font-medium">
+            Skip &amp; Try Locally (Partner 1 &amp; Partner 2) →
+          </button>
+        </div>
+      </section>
+
+      <footer class="text-center space-y-2 text-xs us-muted">
+        <p class="font-serif-display italic">hyFen8ed presents</p>
+        <p>© 2026 hyFen8ed · Free &amp; private couple spaces</p>
+      </footer>
+    </div>
+
+    <!-- ===================== MAIN COUPLE APP VIEW ===================== -->
+    <div id="appView" class="hidden max-w-xl mx-auto px-4 py-6 space-y-5 min-w-0">
+
+      <!-- Top Utility Bar -->
+      <header class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center rounded-full border us-border us-card p-0.5 text-xs max-w-[55%] overflow-x-auto no-scrollbar">
+          <button id="btnUserP1" onclick="setActiveUser('p1')" class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-colors">Partner 1</button>
+          <button id="btnUserP2" onclick="setActiveUser('p2')" class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-colors">Partner 2</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openSyncModal()" class="inline-flex items-center gap-1.5 rounded-full border us-accent-outline px-3 py-1.5 text-xs font-medium hover:opacity-85 transition-opacity">
+            <span id="liveSyncDot" class="w-2 h-2 rounded-full" style="background: var(--us-accent);"></span>
+            <span id="roomCodeBadge" class="font-mono">US-8084</span>
+          </button>
+          <button onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light/Dark Mode"
+            class="theme-toggle-btn w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-fg hover:opacity-80 transition-opacity"></button>
+          <button onclick="openSettingsModal()" title="Names, Colors &amp; Settings" aria-label="Settings"
+            class="w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-muted hover:opacity-80 transition-opacity">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero -->
+      <section class="text-center space-y-2 pt-1">
+        <button type="button" onclick="triggerPhotoUpload()" title="Tap to upload couple photo"
+          class="relative group inline-flex items-center justify-center w-16 h-16 rounded-2xl us-card border-2 us-accent-border shadow-sm rotate-3 overflow-hidden select-none focus:outline-none">
+          <img id="heroCoupleImg" src="" alt="Couple photo" class="hidden w-full h-full object-cover -rotate-3 scale-110" />
+          <span id="heroUsText" class="font-serif-display text-2xl font-bold tracking-tight us-accent-text -rotate-3">US</span>
+          <span class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium -rotate-3">
+            Photo
+          </span>
+        </button>
+        <div>
+          <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Source</h1>
+          <p class="font-serif-display italic text-sm us-muted mt-1">Truth, Grace, Love</p>
+        </div>
+      </section>
+
+      <!-- Grace & Bandwidth Meter -->
+      <section class="rounded-2xl border us-border us-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 us-accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <h2 class="text-xs font-semibold uppercase tracking-wider us-muted">Grace &amp; Bandwidth</h2>
+          </div>
+          <span class="text-xs us-muted">Tap yours to update</span>
+        </div>
+
+        <div id="graceCards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <!-- Inline Grace Editor -->
+        <div id="graceEditor" class="hidden pt-2 border-t us-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium us-fg">Update <span id="graceEditorName"></span>’s headspace:</span>
+            <button onclick="closeGraceEditor()" class="text-xs us-muted hover:opacity-80">Close</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="selectGracePreset('p100')" class="text-left p-2 rounded-xl border us-border us-bg hover:opacity-85 transition-opacity">
+              <div class="font-semibold us-fg">100% · Steady &amp; Open</div>
+              <div class="us-muted">Good headspace to talk</div>
+            </button>
+            <button onclick="selectGracePreset('p75')" class="text-left p-2 rounded-xl border us-border us-bg hover:opacity-85 transition-opacity">
+              <div class="font-semibold us-fg">75% · Mostly Good</div>
+              <div class="us-muted">Slightly stretched, still here</div>
+            </button>
+            <button onclick="selectGracePreset('p50')" class="text-left p-2 rounded-xl border us-border us-bg hover:opacity-85 transition-opacity">
+              <div class="font-semibold us-fg">50% · Brain Fog</div>
+              <div class="us-muted">Forgetful — need extra grace</div>
+            </button>
+            <button onclick="selectGracePreset('p25')" class="text-left p-2 rounded-xl border us-border us-bg hover:opacity-85 transition-opacity">
+              <div class="font-semibold us-fg">25% · Low Battery</div>
+              <div class="us-muted">Quiet, not mad at you</div>
+            </button>
+          </div>
+          <button onclick="selectGracePreset('p0')" class="w-full text-center p-3 rounded-xl border-2 border-red-500 bg-red-500/15 hover:bg-red-500/25 transition-colors">
+            <div class="text-sm font-extrabold tracking-wider text-red-500 uppercase">⚠️ 0% · NOT TODAY ⚠️</div>
+            <div class="text-xs us-fg opacity-90 mt-0.5">Zero bandwidth — love you, please give me space</div>
+          </button>
+          <div class="flex gap-2">
+            <input id="graceNoteInput" type="text" maxlength="80" placeholder="Optional 1-line note (e.g., low sleep, love you)..."
+              class="us-input flex-1 min-w-0 rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
+            <button onclick="saveGraceNote()" class="us-accent-btn rounded-xl px-3.5 py-2 text-xs font-semibold shrink-0 transition-opacity">Save</button>
+          </div>
+        </div>
+
+        <!-- Smart Handoff Banner -->
+        <div id="orHandoffBanner" class="hidden rounded-xl border us-accent-outline px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="us-fg">Headspace is at 0% — want a healthy reset instead of spiraling?</span>
+          <a href="https://or.hyfen8ed.com" target="_blank" rel="noopener" class="us-accent-btn rounded-full px-3 py-1 font-semibold transition-opacity shrink-0">
+            Open OR · Optional Recreation →
+          </a>
+        </div>
+      </section>
+
+      <!-- Quick Add Pill -->
+      <section class="rounded-2xl border us-border us-card p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-full us-bg border us-border p-0.5 text-xs">
+            <button id="modeDropBtn" onclick="setAddMode('drop')" class="px-3 py-1 rounded-full font-medium transition-colors">Quick Drop</button>
+            <button id="modeTaskBtn" onclick="setAddMode('task')" class="px-3 py-1 rounded-full font-medium transition-colors">Task / Request</button>
+          </div>
+          <div id="assigneeWrap" class="hidden inline-flex items-center gap-1 text-xs">
+            <span class="us-muted">For:</span>
+            <button onclick="setAssignee('either')" data-assignee="either" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Either</button>
+            <button onclick="setAssignee('p1')" data-assignee="p1" id="assignBtnP1" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Partner 1</button>
+            <button onclick="setAssignee('p2')" data-assignee="p2" id="assignBtnP2" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Partner 2</button>
+          </div>
+        </div>
+
+        <form onsubmit="handleQuickAdd(event)" class="flex items-center gap-2 rounded-full border us-border us-bg pl-4 pr-1.5 py-1.5 transition-colors">
+          <input id="quickInput" type="text" autocomplete="off"
+            placeholder="Drop what was said or where something is..."
+            class="flex-1 min-w-0 bg-transparent text-sm us-fg focus:outline-none" />
+          <button id="micBtn" type="button" onclick="toggleVoiceInput()" title="Voice to text"
+            class="w-9 h-9 rounded-full flex items-center justify-center us-muted hover:opacity-80 transition-opacity shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+            </svg>
+          </button>
+          <button type="submit"
+            class="us-accent-btn rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-opacity shrink-0">
+            Drop It
+          </button>
+        </form>
+      </section>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b us-border pb-2">
+        <button onclick="setTab('drops')" id="tabDrops" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5">
+          <span>Quick Drops</span>
+          <span id="badgeDrops" class="px-1.5 py-0.5 rounded-full text-xs">0</span>
+        </button>
+        <button onclick="setTab('tasks')" id="tabTasks" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5">
+          <span>Shared Tasks</span>
+          <span id="badgeTasks" class="px-1.5 py-0.5 rounded-full text-xs">0</span>
+        </button>
+        <button onclick="setTab('timeout')" id="tabTimeout" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5">
+          <span>Timeout &amp; Repair</span>
+          <span id="badgeTimer" class="hidden w-2 h-2 rounded-full" style="background: var(--us-accent);"></span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: QUICK DROPS -->
+      <main id="panelDrops" class="space-y-3">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="inline-flex gap-1">
+            <button onclick="setDropFilter('all')" data-dfilter="all" class="dfilter-btn px-2.5 py-1 rounded-lg border">All</button>
+            <button onclick="setDropFilter('unseen')" data-dfilter="unseen" class="dfilter-btn px-2.5 py-1 rounded-lg border">Needs “Got It”</button>
+            <button onclick="setDropFilter('seen')" data-dfilter="seen" class="dfilter-btn px-2.5 py-1 rounded-lg border">Confirmed</button>
+          </div>
+          <button onclick="copySummary()" class="us-accent-text hover:underline font-medium">Copy Summary</button>
+        </div>
+        <div id="dropsList" class="space-y-2.5"></div>
+      </main>
+
+      <!-- TAB 2: SHARED TASKS -->
+      <section id="panelTasks" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2 text-xs overflow-x-auto no-scrollbar">
+          <div class="inline-flex gap-1">
+            <button onclick="setTaskFilter('open')" data-tfilter="open" class="tfilter-btn px-2.5 py-1 rounded-lg border">Open</button>
+            <button onclick="setTaskFilter('p1')" data-tfilter="p1" id="taskFilterP1" class="tfilter-btn px-2.5 py-1 rounded-lg border">Partner 1</button>
+            <button onclick="setTaskFilter('p2')" data-tfilter="p2" id="taskFilterP2" class="tfilter-btn px-2.5 py-1 rounded-lg border">Partner 2</button>
+            <button onclick="setTaskFilter('done')" data-tfilter="done" class="tfilter-btn px-2.5 py-1 rounded-lg border">Done</button>
+          </div>
+        </div>
+        <div id="tasksList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: SAFE TIMEOUT & REPAIR -->
+      <section id="panelTimeout" class="hidden space-y-4">
+        <div class="rounded-2xl border us-border us-card p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-serif-display text-lg font-bold us-fg">Safe Timeout</h3>
+              <p class="text-xs us-muted mt-0.5">
+                Step away to cool down without it ever feeling like ghosting or abandonment.
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium us-accent-outline border shrink-0">RSD-Safe</span>
+          </div>
+
+          <div id="timeoutIdle" class="space-y-3 pt-1">
+            <div class="rounded-xl us-bg border us-border p-3 text-xs italic font-serif-display us-fg">
+              “I love you. We’re good. I’m taking a breather so I don’t say something hurtful, and I’ll come back when the timer ends.”
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="startTimeout(10)" class="us-accent-btn flex-1 min-w-[90px] rounded-xl py-2.5 px-3 text-xs font-semibold transition-opacity">10 Min Breather</button>
+              <button onclick="startTimeout(20)" class="us-accent-btn flex-1 min-w-[90px] rounded-xl py-2.5 px-3 text-xs font-semibold transition-opacity">20 Min Breather</button>
+              <button onclick="startTimeout(30)" class="us-accent-outline border flex-1 min-w-[90px] rounded-xl py-2.5 px-3 text-xs font-semibold transition-opacity">30 Min Breather</button>
+            </div>
+          </div>
+
+          <div id="timeoutActive" class="hidden space-y-3 pt-1 text-center">
+            <div class="inline-flex items-center gap-1.5 rounded-full us-accent-outline border px-3 py-1 text-xs font-medium">
+              <span id="timeoutStarterLabel">Partner 1</span> called a safe breather — we’re still good
+            </div>
+            <div id="timerDisplay" class="font-mono text-4xl font-bold tracking-wider us-accent-text tabular-nums">20:00</div>
+            <p id="timerReturnAt" class="text-xs us-muted"></p>
+            <div class="flex justify-center gap-2 pt-1">
+              <button onclick="endTimeout(true)" class="us-accent-btn rounded-xl px-4 py-2 text-xs font-semibold transition-opacity">Ready to Repair Now</button>
+              <button onclick="endTimeout(false)" class="rounded-xl border us-border us-muted hover:opacity-80 px-3.5 py-2 text-xs transition-opacity">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border us-border us-card p-4 space-y-3">
+          <div>
+            <h3 class="font-serif-display text-lg font-bold us-fg">3-Step Repair Ritual</h3>
+            <p class="text-xs us-muted mt-0.5">Feelings first, solutions second. Close the loop so nothing festers.</p>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="rounded-xl us-bg border us-border p-3 space-y-1.5">
+              <div class="font-semibold us-accent-text">1. Feelings First (No Blame)</div>
+              <input id="repairStep1" type="text" placeholder="I felt... (e.g., overwhelmed / unheard / scared)"
+                class="w-full bg-transparent text-xs us-fg focus:outline-none" />
+            </div>
+            <div class="rounded-xl us-bg border us-border p-3 space-y-1.5">
+              <div class="font-semibold us-accent-text">2. Clear Ask (No Hints)</div>
+              <input id="repairStep2" type="text" placeholder="What would help right now is..."
+                class="w-full bg-transparent text-xs us-fg focus:outline-none" />
+            </div>
+            <button onclick="completeRepair()" class="us-accent-btn w-full rounded-xl py-2.5 px-4 text-xs font-semibold transition-opacity">
+              3. Close the Loop — “We Made It. I Love You. We’re Good.”
+            </button>
+          </div>
+
+          <div id="repairHistory" class="space-y-1.5 pt-1"></div>
+        </div>
+      </section>
+
+      <!-- hyFen8ed Suite Footer -->
+      <footer class="pt-4 border-t us-border text-center space-y-2.5 pb-4">
+        <p class="font-serif-display italic text-xs us-muted">hyFen8ed presents</p>
+        <div class="flex items-center justify-center gap-2 text-xs">
+          <span class="px-4 py-1.5 rounded-full us-accent-outline border font-bold tracking-wide">US</span>
+          <a href="https://or.hyfen8ed.com" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full us-card border us-border us-fg font-semibold tracking-wide hover:opacity-80 transition-opacity">OR</a>
+          <a href="https://bet.hyfen8ed.com" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full us-card border us-border us-fg font-semibold tracking-wide hover:opacity-80 transition-opacity">BET</a>
+        </div>
+        <div class="flex items-center justify-center gap-2 text-xs">
+          <a href="https://biblecompass.hyfen8ed.com" target="_blank" rel="noopener"
+            class="px-3.5 py-1.5 rounded-full border font-semibold transition-opacity hover:opacity-85"
+            style="border-color: rgba(217, 119, 6, 0.55); background: rgba(217, 119, 6, 0.14); color: #f59e0b;">Bible Compass</a>
+          <a href="https://www.hyfen8ed.com/" target="_blank" rel="noopener"
+            class="px-3.5 py-1.5 rounded-full border font-semibold transition-opacity hover:opacity-85"
+            style="border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.14); color: #22c55e;">hyFen8ed.com</a>
+        </div>
+        <div class="flex items-center justify-center gap-3 text-xs us-muted pt-1">
+          <span>© 2026 hyFen8ed</span>
+          <span>·</span>
+          <button onclick="signOutToEntry()" class="hover:opacity-80 underline">Sign Out</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Room Sync Modal -->
+    <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-2xl border us-border us-card p-5 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif-display text-lg font-bold us-fg">Couple Room Code</h3>
+          <button onclick="closeSyncModal()" class="text-xs us-muted hover:opacity-80">✕</button>
+        </div>
+        <div class="rounded-xl us-bg border us-border p-3 text-center space-y-1">
+          <div class="text-xs us-muted">Share this code + your 4-digit PIN with your partner</div>
+          <div id="syncModalCode" class="font-mono text-2xl font-bold tracking-widest us-accent-text">US-8084</div>
+        </div>
+        <p id="syncModalStatus" class="text-xs us-muted leading-relaxed"></p>
+        <div class="flex gap-2">
+          <button onclick="copyRoomCode()" class="us-accent-btn flex-1 rounded-xl py-2 text-xs font-semibold transition-opacity">Copy Code</button>
+          <button onclick="closeSyncModal()" class="rounded-xl border us-border px-4 py-2 text-xs us-muted hover:opacity-80">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partner Names, Colors & Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-2xl border us-border us-card p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif-display text-lg font-bold us-fg">Partner Settings</h3>
+          <button onclick="closeSettingsModal()" class="text-xs us-muted hover:opacity-80">✕</button>
+        </div>
+
+        <div class="space-y-2 pb-3 border-b us-border">
+          <label class="block text-xs font-semibold us-muted">Couple Icon Photo</label>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl border us-accent-border-soft us-bg overflow-hidden flex items-center justify-center shrink-0">
+              <img id="settingsPhotoPreview" src="" alt="Couple preview" class="hidden w-full h-full object-cover" />
+              <span id="settingsPhotoFallback" class="font-serif-display text-sm font-bold us-accent-text">US</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="triggerPhotoUpload()" class="us-accent-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition-opacity">Upload Photo</button>
+              <button id="removePhotoBtn" type="button" onclick="removeCouplePhoto()" class="hidden rounded-lg border us-border us-muted hover:opacity-80 px-2.5 py-1.5 text-xs transition-opacity">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pb-3 border-b us-border">
+          <label class="block text-xs font-semibold us-muted">Partner 1 Name &amp; Color Scheme</label>
+          <input id="settingsNameP1" type="text" maxlength="24" oninput="updatePartnerName('p1', this.value)"
+            class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
+          <div id="swatchesP1" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <div class="space-y-2 pb-3 border-b us-border">
+          <label class="block text-xs font-semibold us-muted">Partner 2 Name &amp; Color Scheme</label>
+          <input id="settingsNameP2" type="text" maxlength="24" oninput="updatePartnerName('p2', this.value)"
+            class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
+          <div id="swatchesP2" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button onclick="closeSettingsModal()" class="us-accent-btn w-full rounded-xl py-2 text-xs font-semibold transition-opacity">Save &amp; Done</button>
+          <button onclick="closeSettingsModal(); signOutToEntry();" class="w-full rounded-xl border us-border us-muted hover:opacity-80 py-2 text-xs font-medium transition-opacity">
+            Sign Out / Switch Couple Space
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <input id="couplePhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-full px-4 py-2 text-xs font-semibold shadow-lg whitespace-nowrap"
+      style="background: var(--us-fg); color: var(--us-bg);"></div>
+  </div>
+
+  <script type="module">
+    import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebase-config.js';
+
+    let db = null;
+    let firestoreOps = null;
+    let unsubSnapshot = null;
+    let cloudConnected = false;
+
+    async function initCloud() {
+      if (!isFirebaseConfigured()) {
+        updateSyncStatusUI();
+        return;
+      }
+      try {
+        const [{ initializeApp }, fs] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = fs.getFirestore(app);
+        firestoreOps = fs;
+        cloudConnected = true;
+        updateSyncStatusUI();
+        if (state.signedIn && state.roomCode && !state.localOnly) {
+          subscribeToRoom(state.roomCode);
+        }
+      } catch (err) {
+        console.warn('Cloud init fallback to local:', err);
+        cloudConnected = false;
+        updateSyncStatusUI();
+      }
+    }
+
+    function updateSyncStatusUI() {
+      const label = document.getElementById('authSyncLabel');
+      const dot = document.getElementById('authSyncDot');
+      if (label && dot) {
+        label.textContent = cloudConnected ? 'Cloud Sync Active' : 'Local Mode (Add Firebase for 2-Phone Sync)';
+        dot.style.background = cloudConnected ? '#22c55e' : '#a3a3a3';
+      }
+    }
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function sanitizeCode(raw) {
+      return raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
+    }
+
+    const STORAGE_KEY = 'hyfen8ed_us_prod_v1';
+
+    const PERSON_COLORS = {
+      bw:     { label: 'B&W',    hex: null,      bg: null,      fg: null,      tint: null,                        border: null },
+      blue:   { label: 'Blue',   hex: '#3b82f6', bg: '#2563eb', fg: '#ffffff', tint: 'rgba(59, 130, 246, 0.16)',  border: 'rgba(59, 130, 246, 0.5)' },
+      red:    { label: 'Red',    hex: '#ef4444', bg: '#dc2626', fg: '#ffffff', tint: 'rgba(239, 68, 68, 0.16)',   border: 'rgba(239, 68, 68, 0.5)' },
+      green:  { label: 'Green',  hex: '#22c55e', bg: '#16a34a', fg: '#ffffff', tint: 'rgba(34, 197, 94, 0.16)',   border: 'rgba(34, 197, 94, 0.5)' },
+      purple: { label: 'Purple', hex: '#a855f7', bg: '#9333ea', fg: '#ffffff', tint: 'rgba(168, 85, 247, 0.16)',  border: 'rgba(168, 85, 247, 0.5)' },
+      pink:   { label: 'Pink',   hex: '#ec4899', bg: '#db2777', fg: '#ffffff', tint: 'rgba(236, 72, 153, 0.16)',  border: 'rgba(236, 72, 153, 0.5)' },
+      orange: { label: 'Orange', hex: '#f97316', bg: '#ea580c', fg: '#ffffff', tint: 'rgba(249, 115, 22, 0.16)',  border: 'rgba(249, 115, 22, 0.5)' },
+      yellow: { label: 'Yellow', hex: '#eab308', bg: '#eab308', fg: '#000000', tint: 'rgba(234, 179, 8, 0.18)',   border: 'rgba(234, 179, 8, 0.55)' }
+    };
+
+    const GRACE_LEVELS = {
+      p100: { label: 'Steady & Open', pct: '100%', width: 'w-full', alert: false },
+      p75:  { label: 'Mostly Good', pct: '75%', width: 'w-3/4', alert: false },
+      p50:  { label: 'Brain Fog · Need Grace', pct: '50%', width: 'w-1/2', alert: false },
+      p25:  { label: 'Low Battery · Not Mad', pct: '25%', width: 'w-1/4', alert: false },
+      p0:   { label: '⚠️ NOT TODAY ⚠️', pct: '0%', width: 'w-0', alert: true }
+    };
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function genRoomCode() {
+      return 'US-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function defaultState() {
+      return {
+        theme: 'dark',
+        signedIn: false,
+        localOnly: false,
+        roomCode: 'US-8084',
+        pinHash: '',
+        activeUser: 'p1',
+        couplePhoto: null,
+        partners: {
+          p1: { name: 'Partner 1', color: 'bw' },
+          p2: { name: 'Partner 2', color: 'bw' }
+        },
+        tab: 'drops',
+        addMode: 'drop',
+        assignee: 'either',
+        dropFilter: 'all',
+        taskFilter: 'open',
+        grace: {
+          p1: { level: 'p100', note: '', updated: nowTime() },
+          p2: { level: 'p100', note: '', updated: nowTime() }
+        },
+        drops: [],
+        tasks: [],
+        timeout: null,
+        repairs: []
+      };
+    }
+
+    let state = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return defaultState();
+        const parsed = JSON.parse(saved);
+        const base = defaultState();
+        return Object.assign(base, parsed, {
+          partners: {
+            p1: Object.assign(base.partners.p1, parsed.partners?.p1 || {}),
+            p2: Object.assign(base.partners.p2, parsed.partners?.p2 || {})
+          }
+        });
+      } catch {
+        return defaultState();
+      }
+    })();
+
+    let authTab = 'create';
+    let createRole = 'p1';
+    let joinRole = 'p2';
+
+    function getSharedPayload() {
+      return {
+        roomCode: state.roomCode,
+        pinHash: state.pinHash || '',
+        couplePhoto: state.couplePhoto || null,
+        partners: state.partners,
+        grace: state.grace,
+        drops: state.drops,
+        tasks: state.tasks,
+        timeout: state.timeout,
+        repairs: state.repairs,
+        updatedAt: Date.now()
+      };
+    }
+
+    async function pushToCloud() {
+      if (!cloudConnected || !db || !firestoreOps || !state.signedIn || state.localOnly || !state.roomCode) return;
+      try {
+        const ref = firestoreOps.doc(db, 'us_spaces', state.roomCode);
+        await firestoreOps.setDoc(ref, getSharedPayload(), { merge: true });
+      } catch (err) {
+        console.warn('Cloud push error:', err);
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (!cloudConnected || !db || !firestoreOps) return;
+      if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+      const ref = firestoreOps.doc(db, 'us_spaces', code);
+      unsubSnapshot = firestoreOps.onSnapshot(ref, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        state.couplePhoto = data.couplePhoto ?? null;
+        if (data.partners) state.partners = data.partners;
+        if (data.grace) state.grace = data.grace;
+        if (Array.isArray(data.drops)) state.drops = data.drops;
+        if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+        state.timeout = data.timeout ?? null;
+        if (Array.isArray(data.repairs)) state.repairs = data.repairs;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        render();
+      });
+    }
+
+    function save(syncCloud = true) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      if (syncCloud) pushToCloud();
+    }
+
+    function resolveColor(key) {
+      const dark = state.theme === 'dark';
+      const entry = PERSON_COLORS[key] || PERSON_COLORS.bw;
+      if (!entry.hex) {
+        return {
+          label: 'B&W',
+          hex: dark ? '#ffffff' : '#000000',
+          bg: dark ? '#ffffff' : '#000000',
+          fg: dark ? '#000000' : '#ffffff',
+          tint: dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)',
+          border: dark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.30)'
+        };
+      }
+      return entry;
+    }
+
+    function pName(id) {
+      if (id === 'either') return 'Either';
+      return (state.partners[id]?.name || (id === 'p1' ? 'Partner 1' : 'Partner 2')).trim() || (id === 'p1' ? 'Partner 1' : 'Partner 2');
+    }
+
+    function pColor(id) {
+      if (id === 'either') return resolveColor(state.partners[state.activeUser]?.color || 'bw');
+      return resolveColor(state.partners[id]?.color || 'bw');
+    }
+
+    function applyThemeAndScheme() {
+      const root = document.getElementById('appRoot');
+      const dark = state.theme === 'dark';
+      const activeAccent = pColor(state.activeUser);
+
+      root.style.setProperty('--us-bg', dark ? '#000000' : '#ffffff');
+      root.style.setProperty('--us-card', dark ? '#111111' : '#f5f5f5');
+      root.style.setProperty('--us-fg', dark ? '#ffffff' : '#000000');
+      root.style.setProperty('--us-muted', dark ? '#a3a3a3' : '#525252');
+      root.style.setProperty('--us-border', dark ? '#262626' : '#d4d4d4');
+
+      root.style.setProperty('--us-accent', activeAccent.hex);
+      root.style.setProperty('--us-accent-bg', activeAccent.bg);
+      root.style.setProperty('--us-accent-fg', activeAccent.fg);
+      root.style.setProperty('--us-accent-tint', activeAccent.tint);
+      root.style.setProperty('--us-accent-border', activeAccent.border);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', dark ? '#000000' : '#ffffff');
+
+      const sunSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
+      const moonSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => { btn.innerHTML = dark ? sunSvg : moonSvg; });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // ---- Expose window handlers for inline HTML attributes ----
+    window.toggleTheme = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      save(false);
+      render();
+      showToast(state.theme === 'dark' ? 'Dark Mode (Black)' : 'Light Mode (White)');
+    };
+
+    window.setAuthTab = (tab) => { authTab = tab; renderAuth(); };
+    window.setCreateRole = (role) => { createRole = role; renderAuth(); };
+    window.setJoinRole = (role) => { joinRole = role; renderAuth(); };
+    window.fillRandomCode = () => { document.getElementById('createCodeInput').value = genRoomCode(); };
+
+    window.handleCreateSpace = async (e) => {
+      e.preventDefault();
+      const code = sanitizeCode(document.getElementById('createCodeInput').value);
+      const pin = document.getElementById('createPinInput').value.trim();
+      if (code.length < 3) { showToast('Room code must be at least 3 characters'); return; }
+      if (!/^\d{4}$/.test(pin)) { showToast('Enter a 4-digit PIN'); return; }
+
+      const pinHash = await sha256(`${code}:${pin}`);
+      const n1 = document.getElementById('createP1Name').value.trim() || 'Partner 1';
+      const n2 = document.getElementById('createP2Name').value.trim() || 'Partner 2';
+
+      if (cloudConnected && db && firestoreOps) {
+        const ref = firestoreOps.doc(db, 'us_spaces', code);
+        const existing = await firestoreOps.getDoc(ref);
+        if (existing.exists()) {
+          showToast(`Code "${code}" is already taken — try another or Join Couple`);
+          return;
+        }
+      }
+
+      const fresh = defaultState();
+      fresh.theme = state.theme;
+      fresh.signedIn = true;
+      fresh.localOnly = !cloudConnected;
+      fresh.roomCode = code;
+      fresh.pinHash = pinHash;
+      fresh.activeUser = createRole;
+      fresh.partners.p1.name = n1;
+      fresh.partners.p2.name = n2;
+      state = fresh;
+
+      save(true);
+      if (cloudConnected) subscribeToRoom(code);
+      render();
+      showToast(`Couple space ${code} created!`);
+    };
+
+    window.handleJoinSpace = async (e) => {
+      e.preventDefault();
+      const code = sanitizeCode(document.getElementById('joinCodeInput').value);
+      const pin = document.getElementById('joinPinInput').value.trim();
+      if (!code || !/^\d{4}$/.test(pin)) { showToast('Enter room code and 4-digit PIN'); return; }
+
+      const pinHash = await sha256(`${code}:${pin}`);
+
+      if (cloudConnected && db && firestoreOps) {
+        const ref = firestoreOps.doc(db, 'us_spaces', code);
+        const snap = await firestoreOps.getDoc(ref);
+        if (!snap.exists()) { showToast(`No couple space found for "${code}"`); return; }
+        const data = snap.data();
+        if (data.pinHash && data.pinHash !== pinHash) { showToast('Incorrect 4-digit PIN'); return; }
+
+        state = Object.assign(defaultState(), data, {
+          theme: state.theme,
+          signedIn: true,
+          localOnly: false,
+          roomCode: code,
+          activeUser: joinRole
+        });
+        save(false);
+        subscribeToRoom(code);
+        render();
+        showToast(`Signed in to ${code}`);
+      } else {
+        if (state.roomCode === code && state.pinHash && state.pinHash !== pinHash) {
+          showToast('Incorrect 4-digit PIN');
+          return;
+        }
+        state.roomCode = code;
+        state.pinHash = pinHash;
+        state.activeUser = joinRole;
+        state.signedIn = true;
+        state.localOnly = true;
+        save(false);
+        render();
+        showToast(`Opened ${code} in Local Mode`);
+      }
+    };
+
+    window.enterQuickDemo = () => {
+      state.signedIn = true;
+      state.localOnly = true;
+      save(false);
+      render();
+    };
+
+    window.signOutToEntry = () => {
+      if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+      state.signedIn = false;
+      save(false);
+      render();
+      showToast('Signed out');
+    };
+
+    window.setActiveUser = (id) => {
+      state.activeUser = id;
+      window.closeGraceEditor();
+      save(false);
+      render();
+      showToast(`Viewing as ${pName(id)}`);
+    };
+
+    window.setAddMode = (mode) => { state.addMode = mode; save(false); renderAddControls(); };
+    window.setAssignee = (who) => { state.assignee = who; save(false); renderAddControls(); };
+    window.setTab = (tab) => { state.tab = tab; save(false); render(); };
+    window.setDropFilter = (f) => { state.dropFilter = f; save(false); renderDrops(); };
+    window.setTaskFilter = (f) => { state.taskFilter = f; save(false); renderTasks(); };
+
+    window.openGraceEditor = () => {
+      document.getElementById('graceEditorName').textContent = pName(state.activeUser);
+      document.getElementById('graceNoteInput').value = state.grace[state.activeUser].note || '';
+      document.getElementById('graceEditor').classList.remove('hidden');
+    };
+    window.closeGraceEditor = () => document.getElementById('graceEditor').classList.add('hidden');
+    window.selectGracePreset = (levelKey) => {
+      state.grace[state.activeUser].level = levelKey;
+      state.grace[state.activeUser].updated = nowTime();
+      save(true);
+      renderGrace();
+      showToast(`${pName(state.activeUser)}: ${GRACE_LEVELS[levelKey].pct}`);
+    };
+    window.saveGraceNote = () => {
+      state.grace[state.activeUser].note = document.getElementById('graceNoteInput').value.trim();
+      state.grace[state.activeUser].updated = nowTime();
+      save(true);
+      window.closeGraceEditor();
+      renderGrace();
+      showToast('Headspace updated');
+    };
+
+    window.handleQuickAdd = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('quickInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (state.addMode === 'drop') {
+        state.drops.unshift({ id: Date.now(), text, author: state.activeUser, createdAt: nowTime(), seenBy: null, seenAt: null });
+        state.tab = 'drops';
+        showToast('Dropped into Unified Source');
+      } else {
+        state.tasks.unshift({ id: Date.now(), text, assignee: state.assignee, author: state.activeUser, createdAt: nowTime(), done: false, doneAt: null });
+        state.tab = 'tasks';
+        showToast(`Task added for ${pName(state.assignee)}`);
+      }
+      input.value = '';
+      save(true);
+      render();
+    };
+
+    window.toggleGotIt = (id) => {
+      const item = state.drops.find(d => d.id === id);
+      if (!item) return;
+      if (item.seenBy) { item.seenBy = null; item.seenAt = null; }
+      else { item.seenBy = state.activeUser; item.seenAt = nowTime(); showToast(`✓ Marked “Got It” by ${pName(state.activeUser)}`); }
+      save(true);
+      render();
+    };
+    window.deleteDrop = (id) => { state.drops = state.drops.filter(d => d.id !== id); save(true); render(); };
+
+    window.toggleTask = (id) => {
+      const item = state.tasks.find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      item.doneAt = item.done ? nowTime() : null;
+      save(true);
+      render();
+      if (item.done) showToast('✓ Task done!');
+    };
+    window.deleteTask = (id) => { state.tasks = state.tasks.filter(t => t.id !== id); save(true); render(); };
+
+    let recognition = null;
+    let listening = false;
+    window.toggleVoiceInput = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Voice input works in Chrome / Safari on your phone'); return; }
+      const btn = document.getElementById('micBtn');
+      if (listening && recognition) { recognition.stop(); return; }
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        listening = true;
+        btn.classList.add('mic-listening', 'us-accent-text');
+        showToast('Listening... speak now');
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById('quickInput');
+        input.value = input.value ? `${input.value} ${transcript}` : transcript;
+        input.focus();
+      };
+      recognition.onerror = () => showToast('Could not hear audio — try again');
+      recognition.onend = () => {
+        listening = false;
+        btn.classList.remove('mic-listening', 'us-accent-text');
+      };
+      recognition.start();
+    };
+
+    let timerInterval = null;
+    window.startTimeout = (minutes) => {
+      const endMs = Date.now() + minutes * 60 * 1000;
+      state.timeout = {
+        startedBy: state.activeUser,
+        endMs,
+        returnAt: new Date(endMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      };
+      save(true);
+      renderTimeout();
+      showToast(`Safe ${minutes}-min breather started`);
+    };
+
+    window.endTimeout = (goRepair) => {
+      state.timeout = null;
+      save(true);
+      renderTimeout();
+      if (goRepair) { document.getElementById('repairStep1').focus(); showToast('Ready for the 3-step repair'); }
+    };
+
+    window.completeRepair = () => {
+      const s1 = document.getElementById('repairStep1').value.trim();
+      const s2 = document.getElementById('repairStep2').value.trim();
+      state.repairs.unshift({
+        id: Date.now(),
+        by: state.activeUser,
+        feeling: s1 || 'Checked in with grace',
+        ask: s2 || 'Stay connected',
+        at: nowTime()
+      });
+      document.getElementById('repairStep1').value = '';
+      document.getElementById('repairStep2').value = '';
+      state.timeout = null;
+      save(true);
+      renderTimeout();
+      showToast('♥ Loop closed — We made it. We’re good.');
+    };
+
+    window.copySummary = () => {
+      const unseen = state.drops.filter(d => !d.seenBy);
+      const openTasks = state.tasks.filter(t => !t.done);
+      const lines = [
+        `US — Unified Source (${state.roomCode})`,
+        `${pName('p1')}: ${(GRACE_LEVELS[state.grace.p1.level] || GRACE_LEVELS.p100).pct}`,
+        `${pName('p2')}: ${(GRACE_LEVELS[state.grace.p2.level] || GRACE_LEVELS.p100).pct}`,
+        '',
+        `Quick Drops (${unseen.length} waiting for "Got It"):`,
+        ...state.drops.slice(0, 5).map(d => `- [${pName(d.author)} ${d.createdAt}] ${d.text} ${d.seenBy ? '(✓ Got It)' : '(Unseen)'}`),
+        '',
+        `Open Tasks (${openTasks.length}):`,
+        ...openTasks.map(t => `- (${pName(t.assignee)}) ${t.text}`)
+      ];
+      navigator.clipboard?.writeText(lines.join('\n'))
+        .then(() => showToast('✓ Summary copied'))
+        .catch(() => showToast('Summary ready'));
+    };
+
+    window.openSyncModal = () => {
+      document.getElementById('syncModalCode').textContent = state.roomCode;
+      document.getElementById('syncModalStatus').textContent = (cloudConnected && !state.localOnly)
+        ? 'Live two-phone sync is active! Everything saved here syncs in real time between both phones.'
+        : 'Currently running in Local Mode on this device. Paste your free Firebase config into firebase-config.js to turn on live two-phone sync.';
+      document.getElementById('syncModal').classList.remove('hidden');
+    };
+    window.closeSyncModal = () => document.getElementById('syncModal').classList.add('hidden');
+    window.copyRoomCode = () => {
+      navigator.clipboard?.writeText(state.roomCode)
+        .then(() => showToast(`✓ Code ${state.roomCode} copied`))
+        .catch(() => showToast(`Room code: ${state.roomCode}`));
+    };
+
+    window.openSettingsModal = () => {
+      document.getElementById('settingsNameP1').value = state.partners.p1.name;
+      document.getElementById('settingsNameP2').value = state.partners.p2.name;
+      renderSettingsSwatches();
+      renderCouplePhoto();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+    window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
+    window.triggerPhotoUpload = () => document.getElementById('couplePhotoInput').click();
+
+    window.handlePhotoUpload = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minDim = Math.min(img.width, img.height);
+          const sx = (img.width - minDim) / 2;
+          const sy = (img.height - minDim) / 2;
+          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+          state.couplePhoto = canvas.toDataURL('image/jpeg', 0.82);
+          save(true);
+          renderCouplePhoto();
+          showToast('♥ Couple photo updated');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    };
+
+    window.removeCouplePhoto = () => {
+      state.couplePhoto = null;
+      save(true);
+      renderCouplePhoto();
+      showToast('Couple photo removed');
+    };
+
+    window.updatePartnerName = (id, value) => {
+      state.partners[id].name = value || (id === 'p1' ? 'Partner 1' : 'Partner 2');
+      save(true);
+      render();
+    };
+
+    window.setPersonColor = (id, colorKey) => {
+      state.partners[id].color = colorKey;
+      save(true);
+      render();
+      renderSettingsSwatches();
+      showToast(`${pName(id)}’s scheme: ${PERSON_COLORS[colorKey].label}`);
+    };
+
+    window.showToast = showToast;
+
+    function renderCouplePhoto() {
+      const hasPhoto = !!state.couplePhoto;
+      const heroImg = document.getElementById('heroCoupleImg');
+      const heroTxt = document.getElementById('heroUsText');
+      const setImg = document.getElementById('settingsPhotoPreview');
+      const setTxt = document.getElementById('settingsPhotoFallback');
+      const rmBtn = document.getElementById('removePhotoBtn');
+
+      if (heroImg && heroTxt) {
+        heroImg.src = hasPhoto ? state.couplePhoto : '';
+        heroImg.classList.toggle('hidden', !hasPhoto);
+        heroTxt.classList.toggle('hidden', hasPhoto);
+      }
+      if (setImg && setTxt && rmBtn) {
+        setImg.src = hasPhoto ? state.couplePhoto : '';
+        setImg.classList.toggle('hidden', !hasPhoto);
+        setTxt.classList.toggle('hidden', hasPhoto);
+        rmBtn.classList.toggle('hidden', !hasPhoto);
+      }
+    }
+
+    function renderSettingsSwatches() {
+      ['p1', 'p2'].forEach(id => {
+        const el = document.getElementById(id === 'p1' ? 'swatchesP1' : 'swatchesP2');
+        if (!el) return;
+        const current = state.partners[id].color;
+        el.innerHTML = Object.keys(PERSON_COLORS).map(key => {
+          const c = resolveColor(key);
+          const selected = current === key;
+          return `
+            <button type="button" onclick="setPersonColor('${id}', '${key}')" title="${c.label}"
+              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border transition-all"
+              style="background:${selected ? c.bg : c.tint}; color:${selected ? c.fg : c.hex}; border-color:${selected ? c.hex : c.border};">
+              <span class="w-2.5 h-2.5 rounded-full border border-current" style="background:${selected ? c.fg : c.hex};"></span>
+              <span>${c.label}</span>
+            </button>
+          `;
+        }).join('');
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderAuth() {
+      const tCreate = document.getElementById('authTabCreate');
+      const tJoin = document.getElementById('authTabJoin');
+      tCreate.className = `py-2 rounded-lg transition-colors ${authTab === 'create' ? 'us-accent-btn' : 'us-muted'}`;
+      tJoin.className = `py-2 rounded-lg transition-colors ${authTab === 'join' ? 'us-accent-btn' : 'us-muted'}`;
+
+      document.getElementById('authFormCreate').classList.toggle('hidden', authTab !== 'create');
+      document.getElementById('authFormJoin').classList.toggle('hidden', authTab !== 'join');
+
+      ['p1', 'p2'].forEach(r => {
+        const cBtn = document.getElementById(r === 'p1' ? 'createRoleP1' : 'createRoleP2');
+        const jBtn = document.getElementById(r === 'p1' ? 'joinRoleP1' : 'joinRoleP2');
+        cBtn.className = `py-2 rounded-xl border font-semibold transition-colors ${createRole === r ? 'us-accent-btn us-accent-border' : 'us-border us-muted'}`;
+        jBtn.className = `py-2 rounded-xl border font-semibold transition-colors ${joinRole === r ? 'us-accent-btn us-accent-border' : 'us-border us-muted'}`;
+      });
+    }
+
+    function renderHeader() {
+      renderCouplePhoto();
+      document.getElementById('roomCodeBadge').textContent = state.roomCode;
+      const dot = document.getElementById('liveSyncDot');
+      if (dot) dot.style.background = (cloudConnected && !state.localOnly) ? '#22c55e' : 'var(--us-accent)';
+      ['p1', 'p2'].forEach(id => {
+        const btn = document.getElementById(id === 'p1' ? 'btnUserP1' : 'btnUserP2');
+        const col = pColor(id);
+        btn.textContent = pName(id);
+        if (state.activeUser === id) {
+          btn.style.background = col.bg;
+          btn.style.color = col.fg;
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--us-muted)';
+        }
+      });
+    }
+
+    function renderGrace() {
+      const wrap = document.getElementById('graceCards');
+      wrap.innerHTML = ['p1', 'p2'].map(id => {
+        const g = state.grace[id];
+        const meta = GRACE_LEVELS[g.level] || GRACE_LEVELS.p100;
+        const col = pColor(id);
+        const isMe = id === state.activeUser;
+        const isAlert = !!meta.alert;
+        return `
+          <button type="button" ${isMe ? 'onclick="openGraceEditor()"' : ''}
+            class="text-left rounded-xl border ${isMe ? 'cursor-pointer' : 'cursor-default'} ${isAlert ? 'bg-red-500/15' : 'us-bg'} p-3 space-y-2 transition-colors"
+            style="border-color:${isAlert ? '#ef4444' : (isMe ? col.hex : 'var(--us-border)')}; border-width:${isAlert ? '2px' : '1px'};">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${isAlert ? '#ef4444' : col.hex};"></span>
+                <span class="text-xs font-semibold truncate" style="color:${isAlert ? '#ef4444' : col.hex};">${escapeHtml(pName(id))}${isMe ? ' (You)' : ''}</span>
+              </div>
+              <span class="text-xs font-mono shrink-0 ${isAlert ? 'text-red-500 font-bold' : 'us-fg'}">${meta.pct}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--us-border);">
+              <div class="h-full rounded-full ${meta.width} transition-all" style="background:${col.hex};"></div>
+            </div>
+            <div class="text-xs ${isAlert ? 'font-extrabold tracking-wider text-red-500 uppercase' : 'font-medium us-fg'}">${meta.label}</div>
+            ${g.note ? `<div class="text-xs us-muted leading-snug">“${escapeHtml(g.note)}”</div>` : ''}
+            <div class="text-xs us-muted opacity-75">Updated ${g.updated}</div>
+          </button>
+        `;
+      }).join('');
+
+      const eitherLow = state.grace.p1.level === 'p0' || state.grace.p2.level === 'p0';
+      document.getElementById('orHandoffBanner').classList.toggle('hidden', !eitherLow);
+    }
+
+    function renderAddControls() {
+      const dropBtn = document.getElementById('modeDropBtn');
+      const taskBtn = document.getElementById('modeTaskBtn');
+      const assignWrap = document.getElementById('assigneeWrap');
+      const input = document.getElementById('quickInput');
+
+      document.getElementById('assignBtnP1').textContent = pName('p1');
+      document.getElementById('assignBtnP2').textContent = pName('p2');
+
+      dropBtn.className = `px-3 py-1 rounded-full font-medium transition-colors ${state.addMode === 'drop' ? 'us-accent-btn' : 'us-muted'}`;
+      taskBtn.className = `px-3 py-1 rounded-full font-medium transition-colors ${state.addMode === 'task' ? 'us-accent-btn' : 'us-muted'}`;
+      assignWrap.classList.toggle('hidden', state.addMode !== 'task');
+      input.placeholder = state.addMode === 'drop'
+        ? 'Drop what was said or where something is...'
+        : 'Add a clear, kind task or request...';
+
+      document.querySelectorAll('.assignee-btn').forEach(btn => {
+        const active = btn.dataset.assignee === state.assignee;
+        const col = pColor(btn.dataset.assignee);
+        if (active) {
+          btn.style.background = col.bg;
+          btn.style.color = col.fg;
+          btn.style.borderColor = col.hex;
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--us-muted)';
+          btn.style.borderColor = 'var(--us-border)';
+        }
+      });
+    }
+
+    function renderTabs() {
+      const map = { drops: 'tabDrops', tasks: 'tabTasks', timeout: 'tabTimeout' };
+      Object.entries(map).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        const active = state.tab === key;
+        el.className = `tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${active ? 'us-accent-btn' : 'us-card border us-border us-muted hover:opacity-85'}`;
+      });
+
+      const bDrops = document.getElementById('badgeDrops');
+      const bTasks = document.getElementById('badgeTasks');
+      bDrops.textContent = state.drops.filter(d => !d.seenBy).length;
+      bTasks.textContent = state.tasks.filter(t => !t.done).length;
+      bDrops.style.background = state.tab === 'drops' ? 'rgba(0,0,0,0.2)' : 'var(--us-accent-tint)';
+      bDrops.style.color = state.tab === 'drops' ? 'var(--us-accent-fg)' : 'var(--us-accent)';
+      bTasks.style.background = state.tab === 'tasks' ? 'rgba(0,0,0,0.2)' : 'var(--us-accent-tint)';
+      bTasks.style.color = state.tab === 'tasks' ? 'var(--us-accent-fg)' : 'var(--us-accent)';
+
+      document.getElementById('panelDrops').classList.toggle('hidden', state.tab !== 'drops');
+      document.getElementById('panelTasks').classList.toggle('hidden', state.tab !== 'tasks');
+      document.getElementById('panelTimeout').classList.toggle('hidden', state.tab !== 'timeout');
+      document.getElementById('badgeTimer').classList.toggle('hidden', !state.timeout);
+    }
+
+    function renderDrops() {
+      document.querySelectorAll('.dfilter-btn').forEach(btn => {
+        const active = btn.dataset.dfilter === state.dropFilter;
+        btn.className = `dfilter-btn px-2.5 py-1 rounded-lg border transition-colors ${active ? 'us-accent-outline font-semibold' : 'us-border us-muted'}`;
+      });
+
+      const list = document.getElementById('dropsList');
+      const filtered = state.drops.filter(d => {
+        if (state.dropFilter === 'unseen') return !d.seenBy;
+        if (state.dropFilter === 'seen') return !!d.seenBy;
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="rounded-2xl border border-dashed us-border p-6 text-center text-xs us-muted">Nothing here yet — drop a quick note above so nobody has to guess or remember.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(d => {
+        const isAuthor = d.author === state.activeUser;
+        const aCol = pColor(d.author);
+        return `
+          <div class="rounded-2xl border us-border us-card p-4 space-y-2.5" style="border-left: 3px solid ${aCol.hex};">
+            <div class="flex items-start justify-between gap-3">
+              <p class="text-sm us-fg leading-relaxed">${escapeHtml(d.text)}</p>
+              <button onclick="deleteDrop(${d.id})" title="Remove" class="text-xs us-muted hover:opacity-70 shrink-0">✕</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t us-border">
+              <span class="text-xs us-muted flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full inline-block" style="background:${aCol.hex};"></span>
+                <span>Dropped by <strong style="color:${aCol.hex};">${escapeHtml(pName(d.author))}</strong> · ${d.createdAt}</span>
+              </span>
+              ${d.seenBy
+                ? `<button onclick="toggleGotIt(${d.id})" class="inline-flex items-center gap-1 rounded-full us-accent-outline border px-3 py-1 text-xs font-medium">
+                    ✓ Got It · ${escapeHtml(pName(d.seenBy))} (${d.seenAt})
+                   </button>`
+                : `<button onclick="toggleGotIt(${d.id})" class="inline-flex items-center gap-1 rounded-full ${isAuthor ? 'border us-border us-muted' : 'us-accent-btn'} px-3 py-1 text-xs font-semibold transition-opacity">
+                    ${isAuthor ? 'Waiting for partner…' : 'Tap “Got It” ✓'}
+                   </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTasks() {
+      document.getElementById('taskFilterP1').textContent = pName('p1');
+      document.getElementById('taskFilterP2').textContent = pName('p2');
+
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        const active = btn.dataset.tfilter === state.taskFilter;
+        btn.className = `tfilter-btn px-2.5 py-1 rounded-lg border transition-colors ${active ? 'us-accent-outline font-semibold' : 'us-border us-muted'}`;
+      });
+
+      const list = document.getElementById('tasksList');
+      const filtered = state.tasks.filter(t => {
+        if (state.taskFilter === 'open') return !t.done;
+        if (state.taskFilter === 'done') return t.done;
+        return !t.done && (t.assignee === state.taskFilter || t.assignee === 'either');
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="rounded-2xl border border-dashed us-border p-6 text-center text-xs us-muted">All clear in this view. Switch to “Task / Request” above to add something clear and kind.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const col = pColor(t.assignee);
+        const aCol = pColor(t.author);
+        return `
+        <div class="rounded-2xl border us-border us-card p-3.5 flex items-start gap-3" style="border-left: 3px solid ${col.hex};">
+          <button onclick="toggleTask(${t.id})"
+            class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors"
+            style="${t.done ? `background:${col.bg}; border-color:${col.hex}; color:${col.fg};` : `border-color:${col.border};`}">
+            ${t.done ? '<span class="text-xs font-bold">✓</span>' : ''}
+          </button>
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="text-sm ${t.done ? 'line-through us-muted' : 'us-fg'}">${escapeHtml(t.text)}</div>
+            <div class="flex flex-wrap items-center gap-2 text-xs us-muted">
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:${col.tint}; color:${col.hex};">For: ${escapeHtml(pName(t.assignee))}</span>
+              <span>Added by <strong style="color:${aCol.hex};">${escapeHtml(pName(t.author))}</strong> · ${t.createdAt}</span>
+              ${t.doneAt ? `<span class="us-accent-text">· Done ${t.doneAt}</span>` : ''}
+            </div>
+          </div>
+          <button onclick="deleteTask(${t.id})" title="Remove" class="text-xs us-muted hover:opacity-70 shrink-0">✕</button>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function renderTimeout() {
+      const idle = document.getElementById('timeoutIdle');
+      const active = document.getElementById('timeoutActive');
+      clearInterval(timerInterval);
+
+      if (state.timeout && state.timeout.endMs > Date.now()) {
+        idle.classList.add('hidden');
+        active.classList.remove('hidden');
+        document.getElementById('timeoutStarterLabel').textContent = pName(state.timeout.startedBy);
+        document.getElementById('timerReturnAt').textContent = `Coming back together by ${state.timeout.returnAt}`;
+
+        const tick = () => {
+          const left = Math.max(0, state.timeout.endMs - Date.now());
+          const mins = String(Math.floor(left / 60000)).padStart(2, '0');
+          const secs = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+          document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+          if (left <= 0) {
+            clearInterval(timerInterval);
+            showToast('Breather finished — ready for the 3-step repair');
+          }
+        };
+        tick();
+        timerInterval = setInterval(tick, 1000);
+      } else {
+        state.timeout = null;
+        idle.classList.remove('hidden');
+        active.classList.add('hidden');
+      }
+
+      const hist = document.getElementById('repairHistory');
+      if (state.repairs.length) {
+        hist.innerHTML = `<div class="text-xs font-semibold us-muted pt-2">Recent Repairs</div>` +
+          state.repairs.slice(0, 3).map(r => `
+            <div class="rounded-xl us-bg border us-border px-3 py-2 text-xs space-y-0.5">
+              <div class="flex justify-between us-muted">
+                <span class="us-accent-text font-medium">♥ Loop closed (${escapeHtml(pName(r.by))})</span>
+                <span>${r.at}</span>
+              </div>
+              <div class="us-fg">Felt: ${escapeHtml(r.feeling)} · Ask: ${escapeHtml(r.ask)}</div>
+            </div>
+          `).join('');
+      } else {
+        hist.innerHTML = '';
+      }
+      renderTabs();
+    }
+
+    function render() {
+      applyThemeAndScheme();
+      document.getElementById('authView').classList.toggle('hidden', state.signedIn);
+      document.getElementById('appView').classList.toggle('hidden', !state.signedIn);
+      if (!state.signedIn) {
+        renderAuth();
+        return;
+      }
+      renderHeader();
+      renderGrace();
+      renderAddControls();
+      renderTabs();
+      renderDrops();
+      renderTasks();
+      renderTimeout();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    render();
+    initCloud();
+  </script>
+</body>
+</html>
