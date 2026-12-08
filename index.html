@@ -170,9 +170,9 @@
 
       <!-- Top Utility Bar -->
       <header class="flex items-center justify-between gap-2">
-        <div class="inline-flex items-center rounded-full border us-border us-card p-0.5 text-xs max-w-[55%] overflow-x-auto no-scrollbar">
-          <button id="btnUserP1" onclick="setActiveUser('p1')" class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-colors">Partner 1</button>
-          <button id="btnUserP2" onclick="setActiveUser('p2')" class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-colors">Partner 2</button>
+        <div id="signedInBadge" class="inline-flex items-center gap-2 rounded-full border us-border us-card px-3.5 py-1.5 text-xs font-semibold max-w-[55%]">
+          <span id="signedInDot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+          <span id="signedInName" class="truncate">Partner 1</span>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
@@ -1212,18 +1212,16 @@
       document.getElementById('roomCodeBadge').textContent = state.roomCode;
       const dot = document.getElementById('liveSyncDot');
       if (dot) dot.style.background = (cloudConnected && !state.localOnly) ? '#22c55e' : 'var(--us-accent)';
-      ['p1', 'p2'].forEach(id => {
-        const btn = document.getElementById(id === 'p1' ? 'btnUserP1' : 'btnUserP2');
-        const col = pColor(id);
-        btn.textContent = pName(id);
-        if (state.activeUser === id) {
-          btn.style.background = col.bg;
-          btn.style.color = col.fg;
-        } else {
-          btn.style.background = 'transparent';
-          btn.style.color = 'var(--us-muted)';
-        }
-      });
+      const meCol = pColor(state.activeUser);
+      const badge = document.getElementById('signedInBadge');
+      const meDot = document.getElementById('signedInDot');
+      const meName = document.getElementById('signedInName');
+      if (meName) {
+        meName.textContent = pName(state.activeUser);
+        meName.style.color = meCol.hex;
+      }
+      if (meDot) meDot.style.background = meCol.hex;
+      if (badge) badge.style.borderColor = meCol.border;
     }
 
     function renderGrace() {
