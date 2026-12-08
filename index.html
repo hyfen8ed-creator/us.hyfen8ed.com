@@ -503,7 +503,7 @@
     import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebase-config.js';
 
     let db = null;
-    let firestoreOps = null;
+    let rtdbOps = null;
     let unsubSnapshot = null;
     let cloudConnected = false;
 
@@ -513,13 +513,13 @@
         return;
       }
       try {
-        const [{ initializeApp }, fs] = await Promise.all([
+        const [{ initializeApp }, rtdb] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')
         ]);
         const app = initializeApp(FIREBASE_CONFIG);
-        db = fs.getFirestore(app);
-        firestoreOps = fs;
+        db = rtdb.getDatabase(app);
+        rtdbOps = rtdb;
         cloudConnected = true;
         updateSyncStatusUI();
         if (state.signedIn && state.roomCode && !state.localOnly) {
@@ -536,7 +536,7 @@
       const label = document.getElementById('authSyncLabel');
       const dot = document.getElementById('authSyncDot');
       if (label && dot) {
-        label.textContent = cloudConnected ? 'Cloud Sync Active' : 'Local Mode (Add Firebase for 2-Phone Sync)';
+        label.textContent = cloudConnected ? 'Live Cloud Sync Active' : 'Local Mode';
         dot.style.background = cloudConnected ? '#22c55e' : '#a3a3a3';
       }
     }
@@ -645,31 +645,37 @@
     }
 
     async function pushToCloud() {
-      if (!cloudConnected || !db || !firestoreOps || !state.signedIn || state.localOnly || !state.roomCode) return;
+      if (!cloudConnected || !db || !rtdbOps || !state.signedIn || state.localOnly || !state.roomCode) return;
       try {
-        const ref = firestoreOps.doc(db, 'us_spaces', state.roomCode);
-        await firestoreOps.setDoc(ref, getSharedPayload(), { merge: true });
+        const spaceRef = rtdbOps.ref(db, `us_spaces/${state.roomCode}`);
+        await rtdbOps.set(spaceRef, getSharedPayload());
       } catch (err) {
         console.warn('Cloud push error:', err);
+        if (String(err).includes('PERMISSION_DENIED')) {
+          showToast('Check Firebase Realtime DB Rules to allow read/write');
+        }
       }
     }
 
     function subscribeToRoom(code) {
-      if (!cloudConnected || !db || !firestoreOps) return;
+      if (!cloudConnected || !db || !rtdbOps) return;
       if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
-      const ref = firestoreOps.doc(db, 'us_spaces', code);
-      unsubSnapshot = firestoreOps.onSnapshot(ref, (snap) => {
+      const spaceRef = rtdbOps.ref(db, `us_spaces/${code}`);
+      unsubSnapshot = rtdbOps.onValue(spaceRef, (snap) => {
         if (!snap.exists()) return;
-        const data = snap.data();
+        const data = snap.val();
+        if (!data) return;
         state.couplePhoto = data.couplePhoto ?? null;
         if (data.partners) state.partners = data.partners;
         if (data.grace) state.grace = data.grace;
-        if (Array.isArray(data.drops)) state.drops = data.drops;
-        if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+        state.drops = Array.isArray(data.drops) ? data.drops : [];
+        state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
         state.timeout = data.timeout ?? null;
-        if (Array.isArray(data.repairs)) state.repairs = data.repairs;
+        state.repairs = Array.isArray(data.repairs) ? data.repairs : [];
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         render();
+      }, (err) => {
+        console.warn('Cloud listen error:', err);
       });
     }
 
@@ -762,11 +768,16 @@
       const n1 = document.getElementById('createP1Name').value.trim() || 'Partner 1';
       const n2 = document.getElementById('createP2Name').value.trim() || 'Partner 2';
 
-      if (cloudConnected && db && firestoreOps) {
-        const ref = firestoreOps.doc(db, 'us_spaces', code);
-        const existing = await firestoreOps.getDoc(ref);
-        if (existing.exists()) {
-          showToast(`Code "${code}" is already taken — try another or Join Couple`);
+      if (cloudConnected && db && rtdbOps) {
+        try {
+          const spaceRef = rtdbOps.ref(db, `us_spaces/${code}`);
+          const existing = await rtdbOps.get(spaceRef);
+          if (existing.exists()) {
+            showToast(`Code "${code}" is already taken — try another or Join Couple`);
+            return;
+          }
+        } catch (err) {
+          showToast('Cloud error — check Firebase Realtime Database Rules');
           return;
         }
       }
@@ -796,24 +807,31 @@
 
       const pinHash = await sha256(`${code}:${pin}`);
 
-      if (cloudConnected && db && firestoreOps) {
-        const ref = firestoreOps.doc(db, 'us_spaces', code);
-        const snap = await firestoreOps.getDoc(ref);
-        if (!snap.exists()) { showToast(`No couple space found for "${code}"`); return; }
-        const data = snap.data();
-        if (data.pinHash && data.pinHash !== pinHash) { showToast('Incorrect 4-digit PIN'); return; }
+      if (cloudConnected && db && rtdbOps) {
+        try {
+          const spaceRef = rtdbOps.ref(db, `us_spaces/${code}`);
+          const snap = await rtdbOps.get(spaceRef);
+          if (!snap.exists()) { showToast(`No couple space found for "${code}"`); return; }
+          const data = snap.val();
+          if (data.pinHash && data.pinHash !== pinHash) { showToast('Incorrect 4-digit PIN'); return; }
 
-        state = Object.assign(defaultState(), data, {
-          theme: state.theme,
-          signedIn: true,
-          localOnly: false,
-          roomCode: code,
-          activeUser: joinRole
-        });
-        save(false);
-        subscribeToRoom(code);
-        render();
-        showToast(`Signed in to ${code}`);
+          state = Object.assign(defaultState(), data, {
+            theme: state.theme,
+            signedIn: true,
+            localOnly: false,
+            roomCode: code,
+            activeUser: joinRole,
+            drops: Array.isArray(data.drops) ? data.drops : [],
+            tasks: Array.isArray(data.tasks) ? data.tasks : [],
+            repairs: Array.isArray(data.repairs) ? data.repairs : []
+          });
+          save(false);
+          subscribeToRoom(code);
+          render();
+          showToast(`Signed in to ${code}`);
+        } catch (err) {
+          showToast('Cloud error — check Firebase Realtime Database Rules');
+        }
       } else {
         if (state.roomCode === code && state.pinHash && state.pinHash !== pinHash) {
           showToast('Incorrect 4-digit PIN');

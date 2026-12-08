@@ -1,20 +1,16 @@
-// Paste your free Firebase Web App config below to enable live two-phone sync.
-// Until you paste your config, US automatically runs in Local Mode on your device.
-//
-// How to get this in 2 minutes (100% free Spark plan):
-// 1. Go to https://console.firebase.google.com (sign in with hyfen8ed@gmail.com)
-// 2. Create a project (or open your existing one) -> Build -> Firestore Database -> Create database
-// 3. Project Settings (gear icon) -> Your apps -> Web (</>) -> Copy the firebaseConfig object below.
+// Firebase Web App configuration for US — Unified Source (us.hyfen8ed.com)
 
 export const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAtRhhxYpZApSyfKSbVqs7MNto6jLzcbP4",
+  authDomain: "ushyfen8edcom.firebaseapp.com",
+  databaseURL: "https://ushyfen8edcom-default-rtdb.firebaseio.com",
+  projectId: "ushyfen8edcom",
+  storageBucket: "ushyfen8edcom.firebasestorage.app",
+  messagingSenderId: "502327644411",
+  appId: "1:502327644411:web:c4261b24bbadcddd0f605e",
+  measurementId: "G-5QC7XRP3XY"
 };
 
 export function isFirebaseConfigured() {
-  return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+  return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.databaseURL);
 }
