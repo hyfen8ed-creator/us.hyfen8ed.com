@@ -89,29 +89,36 @@
           <button id="authTabJoin" onclick="setAuthTab('join')" class="py-2 rounded-lg transition-colors">Join Couple</button>
         </div>
 
-        <!-- Create New Space (Custom Code + Per-Partner 4-Digit PINs) -->
+        <!-- Create New Space (Room Code + Room PIN + Per-Partner Personal PINs) -->
         <form id="authFormCreate" onsubmit="handleCreateSpace(event)" class="space-y-3 text-xs">
-          <div class="space-y-1">
-            <div class="flex items-center justify-between">
-              <label class="font-medium us-muted">Create Your Room Code</label>
-              <button type="button" onclick="fillRandomCode()" class="us-accent-text hover:underline font-medium">Random</button>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="font-medium us-muted">Room Code</label>
+                <button type="button" onclick="fillRandomCode()" class="us-accent-text hover:underline font-medium">Random</button>
+              </div>
+              <input id="createCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8" required
+                class="us-input w-full uppercase font-mono tracking-wider rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
             </div>
-            <input id="createCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8 or US-8084" required
-              class="us-input w-full uppercase font-mono tracking-wider rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
+            <div class="space-y-1">
+              <label class="block font-medium us-muted">Room 4-Digit PIN</label>
+              <input id="createRoomPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Room PIN" required
+                class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="space-y-1.5 rounded-xl border us-border us-bg p-2.5">
               <label class="block font-semibold us-fg">Partner 1</label>
               <input id="createP1Name" type="text" maxlength="24" placeholder="Name (Partner 1)"
                 class="us-input w-full rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
-              <input id="createP1Pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-digit PIN" required
+              <input id="createP1Pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Personal PIN" required
                 class="us-input w-full font-mono tracking-widest rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
             </div>
             <div class="space-y-1.5 rounded-xl border us-border us-bg p-2.5">
               <label class="block font-semibold us-fg">Partner 2</label>
               <input id="createP2Name" type="text" maxlength="24" placeholder="Name (Partner 2)"
                 class="us-input w-full rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
-              <input id="createP2Pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-digit PIN" required
+              <input id="createP2Pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Personal PIN" required
                 class="us-input w-full font-mono tracking-widest rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
             </div>
           </div>
@@ -129,15 +136,17 @@
 
         <!-- Join Existing Space -->
         <form id="authFormJoin" onsubmit="handleJoinSpace(event)" class="hidden space-y-3 text-xs">
-          <div class="space-y-1">
-            <label class="block font-medium us-muted">Couple Room Code</label>
-            <input id="joinCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8" required
-              class="us-input w-full uppercase font-mono tracking-wider rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
-          </div>
-          <div class="space-y-1">
-            <label class="block font-medium us-muted">Your 4-Digit PIN</label>
-            <input id="joinPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Your 4-digit PIN" required
-              class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="block font-medium us-muted">Room Code</label>
+              <input id="joinCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8" required
+                class="us-input w-full uppercase font-mono tracking-wider rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
+            </div>
+            <div class="space-y-1">
+              <label class="block font-medium us-muted">Room 4-Digit PIN</label>
+              <input id="joinRoomPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Room PIN" required
+                class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
+            </div>
           </div>
           <div class="space-y-1">
             <label class="block font-medium us-muted">Sign in as</label>
@@ -145,6 +154,11 @@
               <button type="button" id="joinRoleP1" onclick="setJoinRole('p1')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 1</button>
               <button type="button" id="joinRoleP2" onclick="setJoinRole('p2')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 2</button>
             </div>
+          </div>
+          <div class="space-y-1">
+            <label class="block font-medium us-muted">Your Personal 4-Digit PIN</label>
+            <input id="joinPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Your personal PIN" required
+              class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
           </div>
           <button id="joinSubmitBtn" type="submit" class="us-accent-btn w-full rounded-xl py-2.5 text-sm font-semibold transition-opacity">
             Sign In to Couple Space
@@ -641,6 +655,7 @@
         signedIn: false,
         localOnly: false,
         roomCode: 'US-8084',
+        roomPinHash: '',
         pinHash: '',
         pinHashes: { p1: '', p2: '' },
         activeUser: 'p1',
@@ -690,6 +705,7 @@
     function getSharedPayload() {
       return {
         roomCode: state.roomCode,
+        roomPinHash: state.roomPinHash || '',
         pinHash: state.pinHash || '',
         pinHashes: state.pinHashes || { p1: '', p2: '' },
         couplePhoto: state.couplePhoto || null,
@@ -819,15 +835,18 @@
     window.handleCreateSpace = async (e) => {
       e.preventDefault();
       const code = sanitizeCode(document.getElementById('createCodeInput').value);
+      const roomPin = document.getElementById('createRoomPin').value.trim();
       const pin1 = document.getElementById('createP1Pin').value.trim();
       const pin2 = document.getElementById('createP2Pin').value.trim();
       if (code.length < 3) { showToast('Room code must be at least 3 characters'); return; }
+      if (!/^\d{4}$/.test(roomPin)) { showToast('Enter a 4-digit Room PIN'); return; }
       if (!/^\d{4}$/.test(pin1) || !/^\d{4}$/.test(pin2)) {
-        showToast('Enter a 4-digit PIN for both Partner 1 and Partner 2');
+        showToast('Enter a 4-digit personal PIN for both Partner 1 and Partner 2');
         return;
       }
 
-      const [hash1, hash2] = await Promise.all([
+      const [roomPinHash, hash1, hash2] = await Promise.all([
+        sha256(`${code}:room:${roomPin}`),
         sha256(`${code}:p1:${pin1}`),
         sha256(`${code}:p2:${pin2}`)
       ]);
@@ -853,6 +872,7 @@
       fresh.signedIn = true;
       fresh.localOnly = !cloudConnected;
       fresh.roomCode = code;
+      fresh.roomPinHash = roomPinHash;
       fresh.pinHashes = { p1: hash1, p2: hash2 };
       fresh.activeUser = createRole;
       fresh.partners.p1.name = n1;
@@ -868,11 +888,18 @@
     window.handleJoinSpace = async (e) => {
       e.preventDefault();
       const code = sanitizeCode(document.getElementById('joinCodeInput').value);
+      const roomPin = document.getElementById('joinRoomPin').value.trim();
       const pin = document.getElementById('joinPinInput').value.trim();
-      if (!code || !/^\d{4}$/.test(pin)) { showToast('Enter room code and your 4-digit PIN'); return; }
+      if (!code || !/^\d{4}$/.test(roomPin) || !/^\d{4}$/.test(pin)) {
+        showToast('Enter Room Code, Room PIN, and your Personal PIN');
+        return;
+      }
 
-      const rolePinHash = await sha256(`${code}:${joinRole}:${pin}`);
-      const legacyPinHash = await sha256(`${code}:${pin}`);
+      const [roomPinHash, rolePinHash, legacyPinHash] = await Promise.all([
+        sha256(`${code}:room:${roomPin}`),
+        sha256(`${code}:${joinRole}:${pin}`),
+        sha256(`${code}:${pin}`)
+      ]);
 
       if (cloudConnected && db && rtdbOps) {
         try {
@@ -881,10 +908,15 @@
           if (!snap.exists()) { showToast(`No couple space found for "${code}"`); return; }
           const data = snap.val();
 
+          if (data.roomPinHash && data.roomPinHash !== roomPinHash) {
+            showToast('Incorrect Room 4-digit PIN');
+            return;
+          }
+
           const expectedRoleHash = data.pinHashes?.[joinRole];
           if (expectedRoleHash) {
             if (expectedRoleHash !== rolePinHash) {
-              showToast(`Incorrect PIN for ${data.partners?.[joinRole]?.name || (joinRole === 'p1' ? 'Partner 1' : 'Partner 2')}`);
+              showToast(`Incorrect Personal PIN for ${data.partners?.[joinRole]?.name || (joinRole === 'p1' ? 'Partner 1' : 'Partner 2')}`);
               return;
             }
           } else if (data.pinHash && data.pinHash !== legacyPinHash) {
@@ -910,12 +942,17 @@
           showToast('Cloud error — check Firebase Realtime Database Rules');
         }
       } else {
+        if (state.roomCode === code && state.roomPinHash && state.roomPinHash !== roomPinHash) {
+          showToast('Incorrect Room 4-digit PIN');
+          return;
+        }
         const expectedLocal = state.pinHashes?.[joinRole];
         if (state.roomCode === code && expectedLocal && expectedLocal !== rolePinHash) {
-          showToast('Incorrect 4-digit PIN');
+          showToast('Incorrect Personal 4-digit PIN');
           return;
         }
         state.roomCode = code;
+        state.roomPinHash = roomPinHash;
         state.pinHashes[joinRole] = rolePinHash;
         state.activeUser = joinRole;
         state.signedIn = true;
