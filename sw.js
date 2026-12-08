@@ -1,4 +1,4 @@
-const CACHE_NAME = 'us-hyfen8ed-v9';
+const CACHE_NAME = 'us-hyfen8ed-v10';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/firebase-config.js'];
 
 self.addEventListener('install', (event) => {
