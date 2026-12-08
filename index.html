@@ -1058,30 +1058,47 @@
     let recognition = null;
     let listening = false;
     window.toggleVoiceInput = () => {
+      if (!window.isSecureContext) {
+        showToast('Mic requires https:// — use keyboard mic until SSL finishes');
+        return;
+      }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { showToast('Voice input works in Chrome / Safari on your phone'); return; }
       const btn = document.getElementById('micBtn');
       if (listening && recognition) { recognition.stop(); return; }
-      recognition = new SR();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      recognition.onstart = () => {
-        listening = true;
-        btn.classList.add('mic-listening', 'us-accent-text');
-        showToast('Listening... speak now');
-      };
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        const input = document.getElementById('quickInput');
-        input.value = input.value ? `${input.value} ${transcript}` : transcript;
-        input.focus();
-      };
-      recognition.onerror = () => showToast('Could not hear audio — try again');
-      recognition.onend = () => {
-        listening = false;
-        btn.classList.remove('mic-listening', 'us-accent-text');
-      };
-      recognition.start();
+      try {
+        recognition = new SR();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.continuous = false;
+        recognition.onstart = () => {
+          listening = true;
+          btn.classList.add('mic-listening', 'us-accent-text');
+          showToast('Listening... speak now');
+        };
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          const input = document.getElementById('quickInput');
+          input.value = input.value ? `${input.value} ${transcript}` : transcript;
+          input.focus();
+        };
+        recognition.onerror = (ev) => {
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            showToast('Allow mic permission in your browser settings');
+          } else if (ev.error === 'no-speech') {
+            showToast('Didn’t catch any speech — tap mic and try again');
+          } else {
+            showToast(`Mic error: ${ev.error}`);
+          }
+        };
+        recognition.onend = () => {
+          listening = false;
+          btn.classList.remove('mic-listening', 'us-accent-text');
+        };
+        recognition.start();
+      } catch (err) {
+        showToast('Could not start mic — check browser permissions');
+      }
     };
 
     let timerInterval = null;
