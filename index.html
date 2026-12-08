@@ -482,10 +482,22 @@
           <div id="swatchesP2" class="flex flex-wrap gap-1.5 pt-1"></div>
         </div>
 
+        <div class="space-y-2 pb-3 border-b us-border">
+          <label class="block text-xs font-semibold us-muted">Change My 4-Digit PIN</label>
+          <div class="flex gap-2">
+            <input id="settingsNewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="New 4-digit PIN"
+              class="us-input flex-1 min-w-0 font-mono tracking-widest rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
+            <button type="button" onclick="updateMyPin()" class="us-accent-btn rounded-xl px-3 py-2 text-xs font-semibold shrink-0 transition-opacity">Update PIN</button>
+          </div>
+        </div>
+
         <div class="flex flex-col gap-2">
           <button onclick="closeSettingsModal()" class="us-accent-btn w-full rounded-xl py-2 text-xs font-semibold transition-opacity">Save &amp; Done</button>
           <button onclick="closeSettingsModal(); signOutToEntry();" class="w-full rounded-xl border us-border us-muted hover:opacity-80 py-2 text-xs font-medium transition-opacity">
             Sign Out / Switch Couple Space
+          </button>
+          <button type="button" onclick="deleteCurrentSpace()" class="w-full rounded-xl border border-red-500/60 bg-red-500/10 text-red-500 hover:bg-red-500/20 py-2 text-xs font-semibold transition-colors">
+            Delete Couple Space Permanently
           </button>
         </div>
       </div>
@@ -1162,6 +1174,45 @@
       render();
       renderSettingsSwatches();
       showToast(`${pName(id)}’s scheme: ${PERSON_COLORS[colorKey].label}`);
+    };
+
+    window.updateMyPin = async () => {
+      const input = document.getElementById('settingsNewPin');
+      const newPin = input.value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        showToast('Enter a valid 4-digit PIN');
+        return;
+      }
+      if (!state.pinHashes) state.pinHashes = { p1: '', p2: '' };
+      state.pinHashes[state.activeUser] = await sha256(`${state.roomCode}:${state.activeUser}:${newPin}`);
+      input.value = '';
+      save(true);
+      showToast(`✓ ${pName(state.activeUser)}’s PIN updated`);
+    };
+
+    window.deleteCurrentSpace = async () => {
+      const typed = prompt(`Type "${state.roomCode}" to permanently delete this couple space and all its logs:`);
+      if (!typed || sanitizeCode(typed) !== state.roomCode) {
+        if (typed !== null) showToast('Room code did not match — cancelled');
+        return;
+      }
+      const deletedCode = state.roomCode;
+      if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+      if (cloudConnected && db && rtdbOps && !state.localOnly) {
+        try {
+          await rtdbOps.remove(rtdbOps.ref(db, `us_spaces/${deletedCode}`));
+        } catch (err) {
+          showToast('Could not delete from cloud — check Firebase Rules');
+          return;
+        }
+      }
+      const themeKeep = state.theme;
+      state = defaultState();
+      state.theme = themeKeep;
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      window.closeSettingsModal();
+      render();
+      showToast(`Deleted couple space ${deletedCode}`);
     };
 
     window.showToast = showToast;
