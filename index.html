@@ -642,7 +642,8 @@
     };
 
     function nowTime() {
-      return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const d = new Date();
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     }
 
     function genRoomCode() {
@@ -1042,7 +1043,6 @@
       save(true);
       render();
     };
-    window.deleteDrop = (id) => { state.drops = state.drops.filter(d => d.id !== id); save(true); render(); };
 
     window.toggleTask = (id) => {
       const item = state.tasks.find(t => t.id === id);
@@ -1460,10 +1460,7 @@
         const aCol = pColor(d.author);
         return `
           <div class="rounded-2xl border us-border us-card p-4 space-y-2.5" style="border-left: 3px solid ${aCol.hex};">
-            <div class="flex items-start justify-between gap-3">
-              <p class="text-sm us-fg leading-relaxed">${escapeHtml(d.text)}</p>
-              <button onclick="deleteDrop(${d.id})" title="Remove" class="text-xs us-muted hover:opacity-70 shrink-0">✕</button>
-            </div>
+            <p class="text-sm us-fg leading-relaxed">${escapeHtml(d.text)}</p>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t us-border">
               <span class="text-xs us-muted flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full inline-block" style="background:${aCol.hex};"></span>
