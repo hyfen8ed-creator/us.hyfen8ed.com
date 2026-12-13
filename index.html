@@ -286,18 +286,20 @@
             <button id="modeDropBtn" onclick="setAddMode('drop')" class="px-3 py-1 rounded-full font-medium transition-colors">Quick Drop</button>
             <button id="modeTaskBtn" onclick="setAddMode('task')" class="px-3 py-1 rounded-full font-medium transition-colors">Task / Request</button>
           </div>
-          <div id="assigneeWrap" class="hidden inline-flex items-center gap-1 text-xs">
+          <div id="assigneeWrap" class="hidden flex flex-wrap items-center gap-1 text-xs">
             <span class="us-muted">For:</span>
+            <button onclick="setAssignee('together')" data-assignee="together" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Together</button>
             <button onclick="setAssignee('either')" data-assignee="either" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Either</button>
             <button onclick="setAssignee('p1')" data-assignee="p1" id="assignBtnP1" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Partner 1</button>
             <button onclick="setAssignee('p2')" data-assignee="p2" id="assignBtnP2" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Partner 2</button>
           </div>
         </div>
 
-        <form onsubmit="handleQuickAdd(event)" class="flex items-center gap-2 rounded-full border us-border us-bg pl-4 pr-1.5 py-1.5 transition-colors">
-          <input id="quickInput" type="text" autocomplete="off"
+        <form onsubmit="handleQuickAdd(event)" class="flex items-end gap-2 rounded-2xl border us-border us-bg pl-3.5 pr-1.5 py-1.5 transition-colors">
+          <textarea id="quickInput" rows="1" autocomplete="off"
             placeholder="Drop what was said or where something is..."
-            class="flex-1 min-w-0 bg-transparent text-sm us-fg focus:outline-none" />
+            onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); this.form.requestSubmit(); }"
+            class="auto-grow flex-1 min-w-0 bg-transparent text-sm us-fg focus:outline-none resize-none py-1.5 leading-snug max-h-40 overflow-y-auto"></textarea>
           <button id="micBtn" type="button" onclick="toggleVoiceInput()" title="Voice to text"
             class="w-9 h-9 rounded-full flex items-center justify-center us-muted hover:opacity-80 transition-opacity shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -328,10 +330,6 @@
           <span>Shared Tasks</span>
           <span id="badgeTasks" class="px-1.5 py-0.5 rounded-full text-xs">0</span>
         </button>
-        <button onclick="setTab('timeout')" id="tabTimeout" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5">
-          <span>Timeout &amp; Repair</span>
-          <span id="badgeTimer" class="hidden w-2 h-2 rounded-full" style="background: var(--us-accent);"></span>
-        </button>
       </nav>
 
       <!-- TAB 1: QUICK DROPS -->
@@ -351,26 +349,24 @@
       <section id="panelTasks" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2 text-xs overflow-x-auto no-scrollbar">
           <div class="inline-flex gap-1">
-            <button onclick="setTaskFilter('open')" data-tfilter="open" class="tfilter-btn px-2.5 py-1 rounded-lg border">Open</button>
-            <button onclick="setTaskFilter('p1')" data-tfilter="p1" id="taskFilterP1" class="tfilter-btn px-2.5 py-1 rounded-lg border">Partner 1</button>
-            <button onclick="setTaskFilter('p2')" data-tfilter="p2" id="taskFilterP2" class="tfilter-btn px-2.5 py-1 rounded-lg border">Partner 2</button>
-            <button onclick="setTaskFilter('done')" data-tfilter="done" class="tfilter-btn px-2.5 py-1 rounded-lg border">Done</button>
+            <button onclick="setTaskFilter('open')" data-tfilter="open" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Open</button>
+            <button onclick="setTaskFilter('together')" data-tfilter="together" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Together</button>
+            <button onclick="setTaskFilter('p1')" data-tfilter="p1" id="taskFilterP1" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Partner 1</button>
+            <button onclick="setTaskFilter('p2')" data-tfilter="p2" id="taskFilterP2" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Partner 2</button>
+            <button onclick="setTaskFilter('done')" data-tfilter="done" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Done</button>
           </div>
         </div>
         <div id="tasksList" class="space-y-2.5"></div>
       </section>
 
-      <!-- TAB 3: SAFE TIMEOUT & REPAIR -->
-      <section id="panelTimeout" class="hidden space-y-4">
+      <!-- SAFE TIMEOUT & REPAIR SECTION (Always visible below Tasks) -->
+      <section id="panelTimeout" class="pt-4 border-t us-border space-y-4">
         <div class="rounded-2xl border us-border us-card p-4 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="font-serif-display text-lg font-bold us-fg">Safe Timeout</h3>
-              <p class="text-xs us-muted mt-0.5">
-                Step away to cool down without it ever feeling like ghosting or abandonment.
-              </p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-medium us-accent-outline border shrink-0">RSD-Safe</span>
+          <div>
+            <h3 class="font-serif-display text-lg font-bold us-fg">Safe Timeout</h3>
+            <p class="text-xs us-muted mt-0.5">
+              Step away to cool down without it ever feeling like ghosting or abandonment.
+            </p>
           </div>
 
           <div id="timeoutIdle" class="space-y-3 pt-1">
@@ -521,6 +517,46 @@
           </button>
         </div>
       </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editTaskModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <form onsubmit="saveEditTask(event)" class="w-full max-w-sm rounded-2xl border us-border us-card p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif-display text-lg font-bold us-fg">Edit Task</h3>
+          <button type="button" onclick="closeEditTaskModal()" class="text-xs us-muted hover:opacity-80">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold us-muted">Task / Request</label>
+          <textarea id="editTaskText" rows="2" required
+            class="auto-grow us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg resize-none leading-snug max-h-40 overflow-y-auto"></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold us-muted">For</label>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" onclick="setEditAssignee('together')" data-eassignee="together" class="eassignee-btn px-3 py-1 rounded-full border us-border">Together</button>
+            <button type="button" onclick="setEditAssignee('either')" data-eassignee="either" class="eassignee-btn px-3 py-1 rounded-full border us-border">Either</button>
+            <button type="button" onclick="setEditAssignee('p1')" data-eassignee="p1" id="editAssignP1" class="eassignee-btn px-3 py-1 rounded-full border us-border">Partner 1</button>
+            <button type="button" onclick="setEditAssignee('p2')" data-eassignee="p2" id="editAssignP2" class="eassignee-btn px-3 py-1 rounded-full border us-border">Partner 2</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="editTaskDue" class="text-xs font-semibold us-muted">Needed done by (date &amp; time)</label>
+            <button type="button" onclick="document.getElementById('editTaskDue').value=''" class="text-xs us-accent-text hover:underline">Clear</button>
+          </div>
+          <input id="editTaskDue" type="datetime-local"
+            class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
+        </div>
+
+        <div class="flex gap-2">
+          <button type="submit" class="us-accent-btn flex-1 rounded-xl py-2 text-xs font-semibold transition-opacity">Save Changes</button>
+          <button type="button" onclick="closeEditTaskModal()" class="rounded-xl border us-border px-4 py-2 text-xs us-muted hover:opacity-80">Cancel</button>
+        </div>
+      </form>
     </div>
 
     <input id="couplePhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
@@ -783,12 +819,13 @@
     }
 
     function pName(id) {
+      if (id === 'together') return 'Together';
       if (id === 'either') return 'Either';
       return (state.partners[id]?.name || (id === 'p1' ? 'Partner 1' : 'Partner 2')).trim() || (id === 'p1' ? 'Partner 1' : 'Partner 2');
     }
 
     function pColor(id) {
-      if (id === 'either') return resolveColor(state.partners[state.activeUser]?.color || 'bw');
+      if (id === 'either' || id === 'together') return resolveColor(state.partners[state.activeUser]?.color || 'bw');
       return resolveColor(state.partners[id]?.color || 'bw');
     }
 
@@ -1041,13 +1078,15 @@
         showToast('Dropped into Unified Source');
       } else {
         const dueInput = document.getElementById('taskDueInput');
-        const { dueAt, dueMs } = formatDueDate(dueInput ? dueInput.value : '');
+        const dueRaw = dueInput ? dueInput.value : '';
+        const { dueAt, dueMs } = formatDueDate(dueRaw);
         state.tasks.unshift({
           id: Date.now(),
           text,
           assignee: state.assignee,
           author: state.activeUser,
           createdAt: nowTime(),
+          dueRaw,
           dueAt,
           dueMs,
           done: false,
@@ -1058,6 +1097,7 @@
         showToast(`Task added for ${pName(state.assignee)}`);
       }
       input.value = '';
+      input.style.height = 'auto';
       save(true);
       render();
     };
@@ -1081,6 +1121,81 @@
       if (item.done) showToast('✓ Task done!');
     };
     window.deleteTask = (id) => { state.tasks = state.tasks.filter(t => t.id !== id); save(true); render(); };
+
+    let editingTaskId = null;
+    let editingAssignee = 'either';
+
+    function renderEditAssignees() {
+      document.getElementById('editAssignP1').textContent = pName('p1');
+      document.getElementById('editAssignP2').textContent = pName('p2');
+      document.querySelectorAll('.eassignee-btn').forEach(btn => {
+        const active = btn.dataset.eassignee === editingAssignee;
+        const col = pColor(btn.dataset.eassignee);
+        if (active) {
+          btn.style.background = col.bg;
+          btn.style.color = col.fg;
+          btn.style.borderColor = col.hex;
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--us-muted)';
+          btn.style.borderColor = 'var(--us-border)';
+        }
+      });
+    }
+
+    window.setEditAssignee = (who) => {
+      editingAssignee = who;
+      renderEditAssignees();
+    };
+
+    window.openEditTask = (id) => {
+      const item = state.tasks.find(t => t.id === id);
+      if (!item) return;
+      editingTaskId = id;
+      editingAssignee = item.assignee || 'either';
+      const txt = document.getElementById('editTaskText');
+      txt.value = item.text || '';
+      const dueEl = document.getElementById('editTaskDue');
+      if (item.dueRaw) {
+        dueEl.value = item.dueRaw;
+      } else if (item.dueMs) {
+        const d = new Date(item.dueMs);
+        const pad = n => String(n).padStart(2, '0');
+        dueEl.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      } else {
+        dueEl.value = '';
+      }
+      renderEditAssignees();
+      document.getElementById('editTaskModal').classList.remove('hidden');
+      autoGrowEl(txt);
+      setTimeout(() => txt.focus(), 60);
+    };
+
+    window.closeEditTaskModal = () => {
+      editingTaskId = null;
+      document.getElementById('editTaskModal').classList.add('hidden');
+    };
+
+    window.saveEditTask = (e) => {
+      e.preventDefault();
+      if (editingTaskId === null) return;
+      const item = state.tasks.find(t => t.id === editingTaskId);
+      if (!item) return;
+      const newText = document.getElementById('editTaskText').value.trim();
+      if (!newText) return;
+      const dueRaw = document.getElementById('editTaskDue').value;
+      const { dueAt, dueMs } = formatDueDate(dueRaw);
+      item.text = newText;
+      item.assignee = editingAssignee;
+      item.dueRaw = dueRaw;
+      item.dueAt = dueAt;
+      item.dueMs = dueMs;
+      item.editedAt = nowTime();
+      save(true);
+      window.closeEditTaskModal();
+      render();
+      showToast('✓ Task updated');
+    };
 
     let recognition = null;
     let listening = false;
@@ -1446,9 +1561,11 @@
     }
 
     function renderTabs() {
-      const map = { drops: 'tabDrops', tasks: 'tabTasks', timeout: 'tabTimeout' };
+      if (state.tab !== 'drops' && state.tab !== 'tasks') state.tab = 'drops';
+      const map = { drops: 'tabDrops', tasks: 'tabTasks' };
       Object.entries(map).forEach(([key, id]) => {
         const el = document.getElementById(id);
+        if (!el) return;
         const active = state.tab === key;
         el.className = `tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${active ? 'us-accent-btn' : 'us-card border us-border us-muted hover:opacity-85'}`;
       });
@@ -1464,8 +1581,6 @@
 
       document.getElementById('panelDrops').classList.toggle('hidden', state.tab !== 'drops');
       document.getElementById('panelTasks').classList.toggle('hidden', state.tab !== 'tasks');
-      document.getElementById('panelTimeout').classList.toggle('hidden', state.tab !== 'timeout');
-      document.getElementById('badgeTimer').classList.toggle('hidden', !state.timeout);
     }
 
     function renderDrops() {
@@ -1517,14 +1632,15 @@
 
       document.querySelectorAll('.tfilter-btn').forEach(btn => {
         const active = btn.dataset.tfilter === state.taskFilter;
-        btn.className = `tfilter-btn px-2.5 py-1 rounded-lg border transition-colors ${active ? 'us-accent-outline font-semibold' : 'us-border us-muted'}`;
+        btn.className = `tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap transition-colors ${active ? 'us-accent-outline font-semibold' : 'us-border us-muted'}`;
       });
 
       const list = document.getElementById('tasksList');
       const filtered = state.tasks.filter(t => {
         if (state.taskFilter === 'open') return !t.done;
         if (state.taskFilter === 'done') return t.done;
-        return !t.done && (t.assignee === state.taskFilter || t.assignee === 'either');
+        if (state.taskFilter === 'together') return !t.done && t.assignee === 'together';
+        return !t.done && (t.assignee === state.taskFilter || t.assignee === 'either' || t.assignee === 'together');
       });
 
       if (!filtered.length) {
@@ -1544,17 +1660,25 @@
             ${t.done ? '<span class="text-xs font-bold">✓</span>' : ''}
           </button>
           <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="text-sm ${t.done ? 'line-through us-muted' : 'us-fg'}">${escapeHtml(t.text)}</div>
+            <div class="text-sm whitespace-pre-wrap break-words ${t.done ? 'line-through us-muted' : 'us-fg'}">${escapeHtml(t.text)}</div>
             <div class="flex flex-wrap items-center gap-1.5 text-xs us-muted">
               <span class="px-2 py-0.5 rounded-full font-medium" style="background:${col.tint}; color:${col.hex};">For: ${escapeHtml(pName(t.assignee))}</span>
               ${t.dueAt ? `<span class="px-2 py-0.5 rounded-full font-medium border ${isOverdue ? 'border-red-500/60 bg-red-500/15 text-red-500' : 'us-border us-bg us-fg'}">${isOverdue ? 'Overdue · ' : 'By: '}${escapeHtml(t.dueAt)}</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs us-muted">
               <span>Added by <strong style="color:${aCol.hex};">${escapeHtml(pName(t.author))}</strong> · ${t.createdAt}</span>
+              ${t.editedAt ? `<span>· Edited ${t.editedAt}</span>` : ''}
               ${t.doneAt ? `<span class="us-accent-text">· Done ${t.doneAt}</span>` : ''}
             </div>
           </div>
-          <button onclick="deleteTask(${t.id})" title="Remove" class="text-xs us-muted hover:opacity-70 shrink-0">✕</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openEditTask(${t.id})" title="Edit task" aria-label="Edit task" class="text-xs us-muted hover:opacity-70">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </button>
+            <button onclick="deleteTask(${t.id})" title="Remove" aria-label="Remove task" class="text-xs us-muted hover:opacity-70">✕</button>
+          </div>
         </div>
       `;
       }).join('');
@@ -1605,6 +1729,55 @@
         hist.innerHTML = '';
       }
       renderTabs();
+    }
+
+    // ---- Auto-grow textareas & keep viewport following the cursor in any box ----
+    function autoGrowEl(el) {
+      if (!el || el.tagName !== 'TEXTAREA') return;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function keepCursorInView(el) {
+      if (!el) return;
+      if (el.tagName === 'TEXTAREA') {
+        autoGrowEl(el);
+      } else if (el.tagName === 'INPUT' && el.type === 'text') {
+        try {
+          if (el.selectionEnd === el.value.length) {
+            el.scrollLeft = el.scrollWidth;
+          }
+        } catch {}
+      }
+      const rect = el.getBoundingClientRect();
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      if (rect.top < 60 || rect.bottom > vh - 40) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      }
+    }
+
+    document.addEventListener('focusin', (e) => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
+        setTimeout(() => keepCursorInView(t), 120);
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
+        keepCursorInView(t);
+      }
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+          setTimeout(() => keepCursorInView(active), 50);
+        }
+      });
     }
 
     function render() {
