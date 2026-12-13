@@ -344,7 +344,6 @@
       <main id="panelDrops" class="space-y-3">
         <div class="flex items-center justify-between gap-2 text-xs">
           <div class="inline-flex gap-1">
-            <button onclick="setDropFilter('all')" data-dfilter="all" class="dfilter-btn px-2.5 py-1 rounded-lg border">All</button>
             <button onclick="setDropFilter('unseen')" data-dfilter="unseen" class="dfilter-btn px-2.5 py-1 rounded-lg border">Needs “Got It”</button>
             <button onclick="setDropFilter('seen')" data-dfilter="seen" class="dfilter-btn px-2.5 py-1 rounded-lg border">Confirmed</button>
           </div>
@@ -732,7 +731,7 @@
         tab: 'drops',
         addMode: 'drop',
         assignee: 'either',
-        dropFilter: 'all',
+        dropFilter: 'unseen',
         taskFilter: 'open',
         grace: {
           p1: { level: 'p100', note: '', updated: nowTime() },
@@ -1736,6 +1735,7 @@
     }
 
     function renderDrops() {
+      if (state.dropFilter !== 'unseen' && state.dropFilter !== 'seen') state.dropFilter = 'unseen';
       document.querySelectorAll('.dfilter-btn').forEach(btn => {
         const active = btn.dataset.dfilter === state.dropFilter;
         btn.className = `dfilter-btn px-2.5 py-1 rounded-lg border transition-colors ${active ? 'us-accent-outline font-semibold' : 'us-border us-muted'}`;
