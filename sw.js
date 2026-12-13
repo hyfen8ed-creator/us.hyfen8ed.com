@@ -1,4 +1,4 @@
-const CACHE_NAME = 'us-hyfen8ed-v12';
+const CACHE_NAME = 'us-hyfen8ed-v13';
 const META_CACHE = 'us-hyfen8ed-meta';
 const RTDB_BASE = 'https://ushyfen8edcom-default-rtdb.firebaseio.com';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/firebase-config.js', '/push-config.js'];

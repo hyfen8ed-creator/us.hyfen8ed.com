@@ -6,7 +6,7 @@ export const VAPID_PUBLIC_KEY =
 
 // After deploying cloudflare-worker/worker.js on Cloudflare (2 min, $0),
 // paste your Worker URL below (e.g. "https://us-push.yourname.workers.dev"):
-export const PUSH_WORKER_URL = "";
+export const PUSH_WORKER_URL = "https://us-push.hyfen8ed.workers.dev";
 
 export function isPushWorkerConfigured() {
   return Boolean(VAPID_PUBLIC_KEY && PUSH_WORKER_URL);
