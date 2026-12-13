@@ -1,5 +1,7 @@
-const CACHE_NAME = 'us-hyfen8ed-v11';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/firebase-config.js'];
+const CACHE_NAME = 'us-hyfen8ed-v12';
+const META_CACHE = 'us-hyfen8ed-meta';
+const RTDB_BASE = 'https://ushyfen8edcom-default-rtdb.firebaseio.com';
+const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/firebase-config.js', '/push-config.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
@@ -9,7 +11,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== META_CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -27,5 +29,48 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let title = 'US — Unified Source';
+    let body = 'Your partner posted an update in US.';
+    try {
+      const metaCache = await caches.open(META_CACHE);
+      const metaRes = await metaCache.match('/__us_room_meta');
+      if (metaRes) {
+        const { roomCode } = await metaRes.json();
+        if (roomCode) {
+          const alertRes = await fetch(`${RTDB_BASE}/us_spaces/${encodeURIComponent(roomCode)}/lastAlert.json`);
+          if (alertRes.ok) {
+            const alert = await alertRes.json();
+            if (alert && alert.title) title = alert.title;
+            if (alert && alert.body) body = alert.body;
+          }
+        }
+      }
+    } catch {}
+
+    await self.registration.showNotification(title, {
+      body,
+      icon: '/icon.svg',
+      badge: '/icon.svg',
+      tag: 'us-hyfen8ed-alert',
+      renotify: true,
+      data: { url: '/' }
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('/');
+    })
   );
 });

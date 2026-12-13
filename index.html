@@ -193,6 +193,12 @@
             <span id="liveSyncDot" class="w-2 h-2 rounded-full" style="background: var(--us-accent);"></span>
             <span id="roomCodeBadge" class="font-mono">US-8084</span>
           </button>
+          <button id="pushBellBtn" onclick="togglePushNotifications()" title="Phone Notifications" aria-label="Phone Notifications"
+            class="w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-muted hover:opacity-80 transition-opacity">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+          </button>
           <button onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light/Dark Mode"
             class="theme-toggle-btn w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-fg hover:opacity-80 transition-opacity"></button>
           <button onclick="openSettingsModal()" title="Names, Colors &amp; Settings" aria-label="Settings"
@@ -499,6 +505,19 @@
         </div>
 
         <div class="space-y-2 pb-3 border-b us-border">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-semibold us-muted">Phone Push Notifications</label>
+            <span id="settingsPushStatus" class="text-xs us-muted">Off</span>
+          </div>
+          <button id="settingsPushBtn" type="button" onclick="togglePushNotifications()" class="us-accent-btn w-full rounded-xl py-2 text-xs font-semibold transition-opacity">
+            Enable Phone Notifications
+          </button>
+          <p class="text-xs us-muted leading-snug">
+            Alerts your partner on Quick Drops, Tasks, Got It, 0% NOT TODAY, and Safe Timeouts. On iPhone, tap Share → Add to Home Screen first.
+          </p>
+        </div>
+
+        <div class="space-y-2 pb-3 border-b us-border">
           <label class="block text-xs font-semibold us-muted">Change My 4-Digit PIN</label>
           <div class="flex gap-2">
             <input id="settingsNewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="New 4-digit PIN"
@@ -568,6 +587,7 @@
 
   <script type="module">
     import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebase-config.js';
+    import { VAPID_PUBLIC_KEY, PUSH_WORKER_URL, isPushWorkerConfigured } from './push-config.js';
 
     let db = null;
     let rtdbOps = null;
@@ -758,6 +778,8 @@
         tasks: state.tasks,
         timeout: state.timeout,
         repairs: state.repairs,
+        pushSubs: state.pushSubs || { p1: null, p2: null },
+        lastAlert: state.lastAlert || null,
         updatedAt: Date.now()
       };
     }
@@ -775,8 +797,19 @@
       }
     }
 
+    async function syncRoomMetaCache() {
+      try {
+        if (!('caches' in window) || !state.roomCode) return;
+        const cache = await caches.open('us-hyfen8ed-meta');
+        await cache.put('/__us_room_meta', new Response(JSON.stringify({ roomCode: state.roomCode }), {
+          headers: { 'Content-Type': 'application/json' }
+        }));
+      } catch {}
+    }
+
     function subscribeToRoom(code) {
       if (!cloudConnected || !db || !rtdbOps) return;
+      syncRoomMetaCache();
       if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
       const spaceRef = rtdbOps.ref(db, `us_spaces/${code}`);
       unsubSnapshot = rtdbOps.onValue(spaceRef, (snap) => {
@@ -790,6 +823,8 @@
         state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
         state.timeout = data.timeout ?? null;
         state.repairs = Array.isArray(data.repairs) ? data.repairs : [];
+        state.pushSubs = Object.assign({ p1: null, p2: null }, data.pushSubs || {});
+        state.lastAlert = data.lastAlert || null;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         render();
       }, (err) => {
@@ -800,6 +835,94 @@
     function save(syncCloud = true) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       if (syncCloud) pushToCloud();
+    }
+
+    // ---- Native PWA Web Push Notifications ----
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(base64);
+      return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+    }
+
+    function updatePushUI() {
+      const enabled = Boolean(state.pushSubs?.[state.activeUser]?.endpoint) && (typeof Notification !== 'undefined' && Notification.permission === 'granted');
+      const bell = document.getElementById('pushBellBtn');
+      const status = document.getElementById('settingsPushStatus');
+      const btn = document.getElementById('settingsPushBtn');
+      if (bell) {
+        bell.style.borderColor = enabled ? 'var(--us-accent)' : 'var(--us-border)';
+        bell.style.color = enabled ? 'var(--us-accent)' : 'var(--us-muted)';
+      }
+      if (status) {
+        status.textContent = enabled ? (isPushWorkerConfigured() ? 'Active' : 'Subscribed (Add Worker URL)') : 'Off';
+        status.style.color = enabled ? 'var(--us-accent)' : 'var(--us-muted)';
+      }
+      if (btn) {
+        btn.textContent = enabled ? 'Disable Phone Notifications' : 'Enable Phone Notifications';
+      }
+    }
+
+    window.togglePushNotifications = async () => {
+      if (!window.isSecureContext) {
+        showToast('Push requires https://us.hyfen8ed.com (waiting on SSL)');
+        return;
+      }
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined') {
+        showToast('On iPhone: tap Share → Add to Home Screen first');
+        return;
+      }
+      if (!state.pushSubs) state.pushSubs = { p1: null, p2: null };
+
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const existing = await reg.pushManager.getSubscription();
+        if (existing && state.pushSubs[state.activeUser]) {
+          await existing.unsubscribe();
+          state.pushSubs[state.activeUser] = null;
+          save(true);
+          updatePushUI();
+          showToast('Phone notifications turned off');
+          return;
+        }
+
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showToast('Allow notifications in your browser settings');
+          return;
+        }
+
+        const sub = existing || await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+        state.pushSubs[state.activeUser] = JSON.parse(JSON.stringify(sub));
+        await syncRoomMetaCache();
+        save(true);
+        updatePushUI();
+        showToast('✓ Phone notifications enabled!');
+      } catch (err) {
+        console.warn('Push toggle error:', err);
+        showToast('Could not enable push — make sure app is on https://');
+      }
+    };
+
+    async function notifyPartner(title, body) {
+      const other = state.activeUser === 'p1' ? 'p2' : 'p1';
+      state.lastAlert = { title, body, from: state.activeUser, at: Date.now() };
+      save(true);
+
+      const partnerSub = state.pushSubs?.[other];
+      if (!partnerSub || !partnerSub.endpoint || !isPushWorkerConfigured()) return;
+      try {
+        await fetch(PUSH_WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: partnerSub })
+        });
+      } catch (err) {
+        console.warn('Push dispatch error:', err);
+      }
     }
 
     function resolveColor(key) {
@@ -1048,6 +1171,9 @@
       save(true);
       renderGrace();
       showToast(`${pName(state.activeUser)}: ${GRACE_LEVELS[levelKey].pct}`);
+      if (levelKey === 'p0') {
+        notifyPartner(`⚠️ ${pName(state.activeUser)}: 0% · NOT TODAY`, 'Zero bandwidth right now — love you, please give me space.');
+      }
     };
     window.saveGraceNote = () => {
       state.grace[state.activeUser].note = document.getElementById('graceNoteInput').value.trim();
@@ -1076,6 +1202,7 @@
         state.drops.unshift({ id: Date.now(), text, author: state.activeUser, createdAt: nowTime(), seenBy: null, seenAt: null });
         state.tab = 'drops';
         showToast('Dropped into Unified Source');
+        notifyPartner(`New Quick Drop from ${pName(state.activeUser)}`, text);
       } else {
         const dueInput = document.getElementById('taskDueInput');
         const dueRaw = dueInput ? dueInput.value : '';
@@ -1095,6 +1222,7 @@
         if (dueInput) dueInput.value = '';
         state.tab = 'tasks';
         showToast(`Task added for ${pName(state.assignee)}`);
+        notifyPartner(`New Task (${pName(state.assignee)}) from ${pName(state.activeUser)}`, text);
       }
       input.value = '';
       input.style.height = 'auto';
@@ -1106,7 +1234,12 @@
       const item = state.drops.find(d => d.id === id);
       if (!item) return;
       if (item.seenBy) { item.seenBy = null; item.seenAt = null; }
-      else { item.seenBy = state.activeUser; item.seenAt = nowTime(); showToast(`✓ Marked “Got It” by ${pName(state.activeUser)}`); }
+      else {
+        item.seenBy = state.activeUser;
+        item.seenAt = nowTime();
+        showToast(`✓ Marked “Got It” by ${pName(state.activeUser)}`);
+        notifyPartner(`${pName(state.activeUser)} tapped “Got It” ✓`, item.text);
+      }
       save(true);
       render();
     };
@@ -1254,6 +1387,7 @@
       save(true);
       renderTimeout();
       showToast(`Safe ${minutes}-min breather started`);
+      notifyPartner(`${pName(state.activeUser)} started a ${minutes}-min Safe Breather`, `We’re good — coming back together by ${state.timeout.returnAt}.`);
     };
 
     window.endTimeout = (goRepair) => {
@@ -1477,6 +1611,7 @@
 
     function renderHeader() {
       renderCouplePhoto();
+      updatePushUI();
       document.getElementById('roomCodeBadge').textContent = state.roomCode;
       const dot = document.getElementById('liveSyncDot');
       if (dot) dot.style.background = (cloudConnected && !state.localOnly) ? '#22c55e' : 'var(--us-accent)';
