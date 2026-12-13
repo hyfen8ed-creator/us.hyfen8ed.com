@@ -1,7 +1,7 @@
-const CACHE_NAME = 'us-hyfen8ed-v13';
+const CACHE_NAME = 'us-hyfen8ed-v14';
 const META_CACHE = 'us-hyfen8ed-meta';
 const RTDB_BASE = 'https://ushyfen8edcom-default-rtdb.firebaseio.com';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/firebase-config.js', '/push-config.js'];
+const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon.png', '/firebase-config.js', '/push-config.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
@@ -54,8 +54,8 @@ self.addEventListener('push', (event) => {
 
     await self.registration.showNotification(title, {
       body,
-      icon: '/icon.svg',
-      badge: '/icon.svg',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
       tag: 'us-hyfen8ed-alert',
       renotify: true,
       data: { url: '/' }

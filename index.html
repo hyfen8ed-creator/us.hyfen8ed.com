@@ -10,7 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="US" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400;1,600&display=swap" rel="stylesheet" />
@@ -74,8 +76,8 @@
       </div>
 
       <section class="text-center space-y-2.5">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl us-card border-2 us-accent-border shadow-sm rotate-3 select-none">
-          <span class="font-serif-display text-3xl font-bold tracking-tight us-accent-text -rotate-3">US</span>
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-black overflow-hidden shadow-sm select-none">
+          <img src="/icon-192.png" alt="US — Unified Source" class="w-full h-full object-cover" />
         </div>
         <div>
           <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Source</h1>
@@ -955,19 +957,34 @@
     function applyThemeAndScheme() {
       const root = document.getElementById('appRoot');
       const dark = state.theme === 'dark';
-      const activeAccent = pColor(state.activeUser);
 
-      root.style.setProperty('--us-bg', dark ? '#000000' : '#ffffff');
-      root.style.setProperty('--us-card', dark ? '#111111' : '#f5f5f5');
-      root.style.setProperty('--us-fg', dark ? '#ffffff' : '#000000');
-      root.style.setProperty('--us-muted', dark ? '#a3a3a3' : '#525252');
-      root.style.setProperty('--us-border', dark ? '#262626' : '#d4d4d4');
+      if (!state.signedIn) {
+        // Original Sign-Up / Sign-In page uses hyFen8ed green (#00fd05)
+        root.style.setProperty('--us-bg', dark ? '#000000' : '#00fd05');
+        root.style.setProperty('--us-card', dark ? '#080808' : '#eaffea');
+        root.style.setProperty('--us-fg', dark ? '#00fd05' : '#000000');
+        root.style.setProperty('--us-muted', dark ? '#86ff89' : '#0f3d11');
+        root.style.setProperty('--us-border', dark ? 'rgba(0, 253, 5, 0.35)' : 'rgba(0, 0, 0, 0.25)');
 
-      root.style.setProperty('--us-accent', activeAccent.hex);
-      root.style.setProperty('--us-accent-bg', activeAccent.bg);
-      root.style.setProperty('--us-accent-fg', activeAccent.fg);
-      root.style.setProperty('--us-accent-tint', activeAccent.tint);
-      root.style.setProperty('--us-accent-border', activeAccent.border);
+        root.style.setProperty('--us-accent', dark ? '#00fd05' : '#000000');
+        root.style.setProperty('--us-accent-bg', dark ? '#00fd05' : '#000000');
+        root.style.setProperty('--us-accent-fg', dark ? '#000000' : '#00fd05');
+        root.style.setProperty('--us-accent-tint', dark ? 'rgba(0, 253, 5, 0.14)' : 'rgba(0, 0, 0, 0.08)');
+        root.style.setProperty('--us-accent-border', dark ? 'rgba(0, 253, 5, 0.55)' : 'rgba(0, 0, 0, 0.45)');
+      } else {
+        const activeAccent = pColor(state.activeUser);
+        root.style.setProperty('--us-bg', dark ? '#000000' : '#ffffff');
+        root.style.setProperty('--us-card', dark ? '#111111' : '#f5f5f5');
+        root.style.setProperty('--us-fg', dark ? '#ffffff' : '#000000');
+        root.style.setProperty('--us-muted', dark ? '#a3a3a3' : '#525252');
+        root.style.setProperty('--us-border', dark ? '#262626' : '#d4d4d4');
+
+        root.style.setProperty('--us-accent', activeAccent.hex);
+        root.style.setProperty('--us-accent-bg', activeAccent.bg);
+        root.style.setProperty('--us-accent-fg', activeAccent.fg);
+        root.style.setProperty('--us-accent-tint', activeAccent.tint);
+        root.style.setProperty('--us-accent-border', activeAccent.border);
+      }
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', dark ? '#000000' : '#ffffff');
