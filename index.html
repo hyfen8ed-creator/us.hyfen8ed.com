@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>US — Unified Source | hyFen8ed</title>
-  <meta name="description" content="US — Unified Source. Grace, Love, Family. Shared space for couples, families, and friends by hyFen8ed." />
+  <title>US — Unified Space | hyFen8ed</title>
+  <meta name="description" content="US — Unified Space. Grace, Love, Family. Shared space for couples, families, and friends by hyFen8ed." />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -77,10 +77,10 @@
 
       <section class="text-center space-y-2.5">
         <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-black overflow-hidden shadow-sm select-none">
-          <img src="/icon-192.png" alt="US — Unified Source" class="w-full h-full object-cover" />
+          <img src="/icon-192.png" alt="US — Unified Space" class="w-full h-full object-cover" />
         </div>
         <div>
-          <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Source</h1>
+          <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Space</h1>
           <p class="font-serif-display italic text-sm us-muted mt-1">Grace, Love, Family</p>
         </div>
       </section>
@@ -230,7 +230,7 @@
           </span>
         </button>
         <div>
-          <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Source</h1>
+          <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Space</h1>
           <p class="font-serif-display italic text-sm us-muted mt-1">Grace, Love, Family</p>
         </div>
       </section>
@@ -426,7 +426,7 @@
         <div class="flex items-center justify-center gap-2 text-xs">
           <span class="px-4 py-1.5 rounded-full us-accent-outline border font-bold tracking-wide">US</span>
           <a href="https://or.hyfen8ed.com" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full us-card border us-border us-fg font-semibold tracking-wide hover:opacity-80 transition-opacity">OR</a>
-          <a href="https://bet.hyfen8ed.com" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full us-card border us-border us-fg font-semibold tracking-wide hover:opacity-80 transition-opacity">BET</a>
+          <a href="https://bet.hyfen8ed.com" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full us-card border us-border us-fg font-semibold tracking-wide hover:opacity-80 transition-opacity">AND</a>
         </div>
         <div class="flex items-center justify-center gap-2 text-xs">
           <a href="https://biblecompass.hyfen8ed.com" target="_blank" rel="noopener"
@@ -486,8 +486,8 @@
           </div>
 
           <div class="rounded-xl us-bg border us-border p-3 space-y-1">
-            <div class="font-semibold us-accent-text">3. Pair OR &amp; BET for Resets &amp; Fun</div>
-            <p class="us-muted">Jump to <a href="https://or.hyfen8ed.com" target="_blank" rel="noopener" class="underline us-fg font-semibold">OR</a> for instant $0 trigger resets when stressed, and open <a href="https://bet.hyfen8ed.com" target="_blank" rel="noopener" class="underline us-fg font-semibold">BET</a> on calm days for free activities so your shared apps mean connection—not just chores.</p>
+            <div class="font-semibold us-accent-text">3. Pair OR &amp; AND for Resets &amp; Fun</div>
+            <p class="us-muted">Jump to <a href="https://or.hyfen8ed.com" target="_blank" rel="noopener" class="underline us-fg font-semibold">OR</a> for instant $0 trigger resets when stressed, and open <a href="https://bet.hyfen8ed.com" target="_blank" rel="noopener" class="underline us-fg font-semibold">AND</a> on calm days for free activities so your shared apps mean connection—not just chores.</p>
           </div>
 
           <div class="rounded-xl us-bg border us-border p-3 space-y-1">
@@ -770,7 +770,7 @@
       if (!targetState.pinHashes) targetState.pinHashes = {};
       if (!targetState.pushSubs) targetState.pushSubs = {};
       getMemberIds(c).forEach((id) => {
-        if (!targetState.partners[id]) targetState.partners[id] = { name: personDefaultName(id), color: 'bw' };
+        if (!targetState.partners[id]) targetState.partners[id] = { name: personDefaultName(id), color: 'blue' };
         if (!targetState.partners[id].color) targetState.partners[id].color = 'bw';
         if (!targetState.grace[id]) targetState.grace[id] = { level: 'p100', note: '', updated: nowTime() };
         if (targetState.pinHashes[id] === undefined) targetState.pinHashes[id] = '';
@@ -793,8 +793,8 @@
         activeUser: 'p1',
         couplePhoto: null,
         partners: {
-          p1: { name: 'Person 1', color: 'bw' },
-          p2: { name: 'Person 2', color: 'bw' }
+          p1: { name: 'Person 1', color: 'blue' },
+          p2: { name: 'Person 2', color: 'blue' }
         },
         tab: 'drops',
         addMode: 'drop',
@@ -847,7 +847,7 @@
       const pinHashes = {};
       const pushSubs = {};
       ids.forEach((id) => {
-        partners[id] = state.partners[id] || { name: personDefaultName(id), color: 'bw' };
+        partners[id] = state.partners[id] || { name: personDefaultName(id), color: 'blue' };
         grace[id] = state.grace[id] || { level: 'p100', note: '', updated: nowTime() };
         pinHashes[id] = state.pinHashes?.[id] || '';
         pushSubs[id] = state.pushSubs?.[id] || null;
@@ -1050,18 +1050,18 @@
       const dark = state.theme === 'dark';
 
       if (!state.signedIn) {
-        // Original Sign-Up / Sign-In page uses hyFen8ed green (#00fd05)
-        root.style.setProperty('--us-bg', dark ? '#000000' : '#00fd05');
-        root.style.setProperty('--us-card', dark ? '#080808' : '#eaffea');
-        root.style.setProperty('--us-fg', dark ? '#00fd05' : '#000000');
-        root.style.setProperty('--us-muted', dark ? '#86ff89' : '#0f3d11');
-        root.style.setProperty('--us-border', dark ? 'rgba(0, 253, 5, 0.35)' : 'rgba(0, 0, 0, 0.25)');
+        // Default main Sign-Up / Sign-In page uses Blue (#3b82f6)
+        root.style.setProperty('--us-bg', dark ? '#000000' : '#ffffff');
+        root.style.setProperty('--us-card', dark ? '#0b1220' : '#eff6ff');
+        root.style.setProperty('--us-fg', dark ? '#eff6ff' : '#0f172a');
+        root.style.setProperty('--us-muted', dark ? '#93c5fd' : '#1e40af');
+        root.style.setProperty('--us-border', dark ? 'rgba(59, 130, 246, 0.38)' : 'rgba(37, 99, 235, 0.28)');
 
-        root.style.setProperty('--us-accent', dark ? '#00fd05' : '#000000');
-        root.style.setProperty('--us-accent-bg', dark ? '#00fd05' : '#000000');
-        root.style.setProperty('--us-accent-fg', dark ? '#000000' : '#00fd05');
-        root.style.setProperty('--us-accent-tint', dark ? 'rgba(0, 253, 5, 0.14)' : 'rgba(0, 0, 0, 0.08)');
-        root.style.setProperty('--us-accent-border', dark ? 'rgba(0, 253, 5, 0.55)' : 'rgba(0, 0, 0, 0.45)');
+        root.style.setProperty('--us-accent', dark ? '#3b82f6' : '#2563eb');
+        root.style.setProperty('--us-accent-bg', dark ? '#3b82f6' : '#2563eb');
+        root.style.setProperty('--us-accent-fg', '#ffffff');
+        root.style.setProperty('--us-accent-tint', dark ? 'rgba(59, 130, 246, 0.16)' : 'rgba(37, 99, 235, 0.10)');
+        root.style.setProperty('--us-accent-border', dark ? 'rgba(59, 130, 246, 0.55)' : 'rgba(37, 99, 235, 0.45)');
       } else {
         const activeAccent = pColor(state.activeUser);
         root.style.setProperty('--us-bg', dark ? '#000000' : '#ffffff');
@@ -1376,7 +1376,7 @@
       if (state.addMode === 'drop') {
         state.drops.unshift({ id: Date.now(), text, author: state.activeUser, createdAt: nowTime(), seenBy: null, seenAt: null });
         state.tab = 'drops';
-        showToast('Dropped into Unified Source');
+        showToast('Dropped into Unified Space');
         notifyPartner(`New Quick Drop from ${pName(state.activeUser)}`, text);
       } else {
         const dueInput = document.getElementById('taskDueInput');
@@ -1594,7 +1594,7 @@
       const unseen = state.drops.filter(d => !d.seenBy);
       const openTasks = state.tasks.filter(t => !t.done);
       const lines = [
-        `US — Unified Source (${state.roomCode})`,
+        `US — Unified Space (${state.roomCode})`,
         ...getMemberIds(state.memberCount).map(id => `${pName(id)}: ${(GRACE_LEVELS[state.grace[id]?.level] || GRACE_LEVELS.p100).pct}`),
         '',
         `Quick Drops (${unseen.length} waiting for "Got It"):`,
@@ -1701,14 +1701,14 @@
     };
 
     window.updatePartnerName = (id, value) => {
-      if (!state.partners[id]) state.partners[id] = { name: personDefaultName(id), color: 'bw' };
+      if (!state.partners[id]) state.partners[id] = { name: personDefaultName(id), color: 'blue' };
       state.partners[id].name = value || personDefaultName(id);
       save(true);
       render();
     };
 
     window.setPersonColor = (id, colorKey) => {
-      if (!state.partners[id]) state.partners[id] = { name: personDefaultName(id), color: 'bw' };
+      if (!state.partners[id]) state.partners[id] = { name: personDefaultName(id), color: 'blue' };
       state.partners[id].color = colorKey;
       save(true);
       render();
