@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>US — Unified Source | hyFen8ed</title>
-  <meta name="description" content="US — Unified Source. Truth, Grace, Love. Shared couple source of truth by hyFen8ed." />
+  <meta name="description" content="US — Unified Source. Grace, Love, Family. Shared space for couples, families, and friends by hyFen8ed." />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -64,7 +64,7 @@
 <body class="antialiased m-0 p-0">
   <div id="appRoot">
 
-    <!-- ===================== COUPLE SIGN-IN / ENTRY VIEW ===================== -->
+    <!-- ===================== SPACE SIGN-IN / ENTRY VIEW ===================== -->
     <div id="authView" class="hidden max-w-md mx-auto px-4 py-8 space-y-6 min-w-0">
       <div class="flex items-center justify-between">
         <span id="authSyncMode" class="inline-flex items-center gap-1.5 rounded-full border us-border us-card px-3 py-1 text-xs us-muted">
@@ -81,17 +81,17 @@
         </div>
         <div>
           <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Source</h1>
-          <p class="font-serif-display italic text-sm us-muted mt-1">Truth, Grace, Love</p>
+          <p class="font-serif-display italic text-sm us-muted mt-1">Grace, Love, Family</p>
         </div>
       </section>
 
       <section class="rounded-2xl border us-border us-card p-5 space-y-4">
         <div class="grid grid-cols-2 rounded-xl us-bg border us-border p-1 text-xs font-semibold">
           <button id="authTabCreate" onclick="setAuthTab('create')" class="py-2 rounded-lg transition-colors">Create Space</button>
-          <button id="authTabJoin" onclick="setAuthTab('join')" class="py-2 rounded-lg transition-colors">Join Couple</button>
+          <button id="authTabJoin" onclick="setAuthTab('join')" class="py-2 rounded-lg transition-colors">Join Space</button>
         </div>
 
-        <!-- Create New Space (Room Code + Room PIN + Per-Partner Personal PINs) -->
+        <!-- Create New Space (Room Code + Room PIN + 2 to 6 People with Personal PINs) -->
         <form id="authFormCreate" onsubmit="handleCreateSpace(event)" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-2">
             <div class="space-y-1">
@@ -108,31 +108,29 @@
                 class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="space-y-1.5 rounded-xl border us-border us-bg p-2.5">
-              <label class="block font-semibold us-fg">Partner 1</label>
-              <input id="createP1Name" type="text" maxlength="24" placeholder="Name (Partner 1)"
-                class="us-input w-full rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
-              <input id="createP1Pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Personal PIN" required
-                class="us-input w-full font-mono tracking-widest rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
+
+          <div class="flex items-center justify-between rounded-xl border us-border us-bg px-3 py-2">
+            <div>
+              <div class="font-semibold us-fg">People in Space</div>
+              <div class="text-[11px] us-muted">Couples, families &amp; friends (2–6)</div>
             </div>
-            <div class="space-y-1.5 rounded-xl border us-border us-bg p-2.5">
-              <label class="block font-semibold us-fg">Partner 2</label>
-              <input id="createP2Name" type="text" maxlength="24" placeholder="Name (Partner 2)"
-                class="us-input w-full rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
-              <input id="createP2Pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Personal PIN" required
-                class="us-input w-full font-mono tracking-widest rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
+            <div class="inline-flex items-center gap-2">
+              <button type="button" id="createCountMinus" onclick="changeCreateCount(-1)"
+                class="w-7 h-7 rounded-lg border us-border us-card flex items-center justify-center text-sm font-bold us-fg hover:opacity-80">−</button>
+              <span id="createCountLabel" class="font-mono text-sm font-bold us-accent-text w-4 text-center">2</span>
+              <button type="button" id="createCountPlus" onclick="changeCreateCount(1)"
+                class="w-7 h-7 rounded-lg border us-border us-card flex items-center justify-center text-sm font-bold us-fg hover:opacity-80">+</button>
             </div>
           </div>
+
+          <div id="createPeopleGrid" class="grid grid-cols-2 gap-2"></div>
+
           <div class="space-y-1">
             <label class="block font-medium us-muted">Which phone is this?</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="createRoleP1" onclick="setCreateRole('p1')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 1</button>
-              <button type="button" id="createRoleP2" onclick="setCreateRole('p2')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 2</button>
-            </div>
+            <div id="createRoleGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
           <button id="createSubmitBtn" type="submit" class="us-accent-btn w-full rounded-xl py-2.5 text-sm font-semibold transition-opacity">
-            Create Couple Space
+            Create Space
           </button>
         </form>
 
@@ -141,7 +139,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div class="space-y-1">
               <label class="block font-medium us-muted">Room Code</label>
-              <input id="joinCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8" required
+              <input id="joinCodeInput" type="text" maxlength="16" placeholder="e.g. HYF8" required oninput="lookupJoinRoom()"
                 class="us-input w-full uppercase font-mono tracking-wider rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
             </div>
             <div class="space-y-1">
@@ -150,12 +148,18 @@
                 class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3 py-2 text-sm us-fg" />
             </div>
           </div>
-          <div class="space-y-1">
-            <label class="block font-medium us-muted">Sign in as</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="joinRoleP1" onclick="setJoinRole('p1')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 1</button>
-              <button type="button" id="joinRoleP2" onclick="setJoinRole('p2')" class="py-2 rounded-xl border font-semibold transition-colors">Partner 2</button>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="block font-medium us-muted">Sign in as</label>
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="changeJoinCount(-1)" title="Fewer people"
+                  class="w-6 h-6 rounded-md border us-border us-bg flex items-center justify-center text-xs font-bold us-fg hover:opacity-80">−</button>
+                <span id="joinCountLabel" class="font-mono text-[11px] us-muted">2</span>
+                <button type="button" onclick="changeJoinCount(1)" title="More people (up to 6)"
+                  class="w-6 h-6 rounded-md border us-border us-bg flex items-center justify-center text-xs font-bold us-fg hover:opacity-80">+</button>
+              </div>
             </div>
+            <div id="joinRoleGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
           <div class="space-y-1">
             <label class="block font-medium us-muted">Your Personal 4-Digit PIN</label>
@@ -163,31 +167,31 @@
               class="us-input w-full font-mono tracking-widest rounded-xl border us-border us-bg px-3.5 py-2.5 text-sm us-fg" />
           </div>
           <button id="joinSubmitBtn" type="submit" class="us-accent-btn w-full rounded-xl py-2.5 text-sm font-semibold transition-opacity">
-            Sign In to Couple Space
+            Sign In to Space
           </button>
         </form>
 
         <div class="pt-2 border-t us-border text-center">
           <button type="button" onclick="enterQuickDemo()" class="text-xs us-accent-text hover:underline font-medium">
-            Skip &amp; Try Locally (Partner 1 &amp; Partner 2) →
+            Skip &amp; Try Locally (Person 1 &amp; Person 2) →
           </button>
         </div>
       </section>
 
       <footer class="text-center space-y-2 text-xs us-muted">
         <p class="font-serif-display italic">hyFen8ed presents</p>
-        <p>© 2026 hyFen8ed · Free &amp; private couple spaces</p>
+        <p>© 2026 hyFen8ed · Free &amp; private shared spaces</p>
       </footer>
     </div>
 
-    <!-- ===================== MAIN COUPLE APP VIEW ===================== -->
+    <!-- ===================== MAIN SPACE APP VIEW ===================== -->
     <div id="appView" class="hidden max-w-xl mx-auto px-4 py-6 space-y-5 min-w-0">
 
       <!-- Top Utility Bar -->
       <header class="flex items-center justify-between gap-2">
         <div id="signedInBadge" class="inline-flex items-center gap-2 rounded-full border us-border us-card px-3.5 py-1.5 text-xs font-semibold max-w-[55%]">
           <span id="signedInDot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
-          <span id="signedInName" class="truncate">Partner 1</span>
+          <span id="signedInName" class="truncate">Person 1</span>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
@@ -205,7 +209,7 @@
             class="theme-toggle-btn w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-fg hover:opacity-80 transition-opacity"></button>
           <button onclick="openGuideModal()" title="How We Use US" aria-label="How We Use US"
             class="w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-muted hover:opacity-80 transition-opacity text-xs font-bold">?</button>
-          <button onclick="openSettingsModal()" title="Names, Colors &amp; Settings" aria-label="Settings"
+          <button onclick="openSettingsModal()" title="Names, Colors &amp; Space Settings" aria-label="Settings"
             class="w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-muted hover:opacity-80 transition-opacity">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -217,9 +221,9 @@
 
       <!-- Hero -->
       <section class="text-center space-y-2 pt-1">
-        <button type="button" onclick="triggerPhotoUpload()" title="Tap to upload couple photo"
+        <button type="button" onclick="triggerPhotoUpload()" title="Tap to upload space photo"
           class="relative group inline-flex items-center justify-center w-16 h-16 rounded-2xl us-card border-2 us-accent-border shadow-sm rotate-3 overflow-hidden select-none focus:outline-none">
-          <img id="heroCoupleImg" src="" alt="Couple photo" class="hidden w-full h-full object-cover -rotate-3 scale-110" />
+          <img id="heroCoupleImg" src="" alt="Space photo" class="hidden w-full h-full object-cover -rotate-3 scale-110" />
           <span id="heroUsText" class="font-serif-display text-2xl font-bold tracking-tight us-accent-text -rotate-3">US</span>
           <span class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium -rotate-3">
             Photo
@@ -227,7 +231,7 @@
         </button>
         <div>
           <h1 class="font-serif-display text-3xl font-bold tracking-tight us-fg">Unified Source</h1>
-          <p class="font-serif-display italic text-sm us-muted mt-1">Truth, Grace, Love</p>
+          <p class="font-serif-display italic text-sm us-muted mt-1">Grace, Love, Family</p>
         </div>
       </section>
 
@@ -296,13 +300,7 @@
             <button id="modeDropBtn" onclick="setAddMode('drop')" class="px-3 py-1 rounded-full font-medium transition-colors">Quick Drop</button>
             <button id="modeTaskBtn" onclick="setAddMode('task')" class="px-3 py-1 rounded-full font-medium transition-colors">Task / Request</button>
           </div>
-          <div id="assigneeWrap" class="hidden flex flex-wrap items-center gap-1 text-xs">
-            <span class="us-muted">For:</span>
-            <button onclick="setAssignee('together')" data-assignee="together" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Together</button>
-            <button onclick="setAssignee('either')" data-assignee="either" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Either</button>
-            <button onclick="setAssignee('p1')" data-assignee="p1" id="assignBtnP1" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Partner 1</button>
-            <button onclick="setAssignee('p2')" data-assignee="p2" id="assignBtnP2" class="assignee-btn px-2.5 py-0.5 rounded-full border us-border">Partner 2</button>
-          </div>
+          <div id="assigneeWrap" class="hidden flex flex-wrap items-center gap-1 text-xs"></div>
         </div>
 
         <form onsubmit="handleQuickAdd(event)" class="flex items-end gap-2 rounded-2xl border us-border us-bg pl-3.5 pr-1.5 py-1.5 transition-colors">
@@ -357,13 +355,7 @@
       <!-- TAB 2: SHARED TASKS -->
       <section id="panelTasks" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2 text-xs overflow-x-auto no-scrollbar">
-          <div class="inline-flex gap-1">
-            <button onclick="setTaskFilter('open')" data-tfilter="open" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Open</button>
-            <button onclick="setTaskFilter('together')" data-tfilter="together" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Together</button>
-            <button onclick="setTaskFilter('p1')" data-tfilter="p1" id="taskFilterP1" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Partner 1</button>
-            <button onclick="setTaskFilter('p2')" data-tfilter="p2" id="taskFilterP2" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Partner 2</button>
-            <button onclick="setTaskFilter('done')" data-tfilter="done" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap">Done</button>
-          </div>
+          <div id="taskFilterWrap" class="inline-flex gap-1"></div>
         </div>
         <div id="tasksList" class="space-y-2.5"></div>
       </section>
@@ -391,7 +383,7 @@
 
           <div id="timeoutActive" class="hidden space-y-3 pt-1 text-center">
             <div class="inline-flex items-center gap-1.5 rounded-full us-accent-outline border px-3 py-1 text-xs font-medium">
-              <span id="timeoutStarterLabel">Partner 1</span> called a safe breather — we’re still good
+              <span id="timeoutStarterLabel">Person 1</span> called a safe breather — we’re still good
             </div>
             <div id="timerDisplay" class="font-mono text-4xl font-bold tracking-wider us-accent-text tabular-nums">20:00</div>
             <p id="timerReturnAt" class="text-xs us-muted"></p>
@@ -456,11 +448,11 @@
     <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
       <div class="w-full max-w-sm rounded-2xl border us-border us-card p-5 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
-          <h3 class="font-serif-display text-lg font-bold us-fg">Couple Room Code</h3>
+          <h3 class="font-serif-display text-lg font-bold us-fg">Space Room Code</h3>
           <button onclick="closeSyncModal()" class="text-xs us-muted hover:opacity-80">✕</button>
         </div>
         <div class="rounded-xl us-bg border us-border p-3 text-center space-y-1">
-          <div class="text-xs us-muted">Share this code + your 4-digit PIN with your partner</div>
+          <div class="text-xs us-muted">Share this code + Room PIN with everyone in your space</div>
           <div id="syncModalCode" class="font-mono text-2xl font-bold tracking-widest us-accent-text">US-8084</div>
         </div>
         <p id="syncModalStatus" class="text-xs us-muted leading-relaxed"></p>
@@ -477,7 +469,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="font-serif-display text-lg font-bold us-fg">How We Use US</h3>
-            <p class="text-[11px] us-muted italic">Low-pressure guardrails · Truth, Grace, Love</p>
+            <p class="text-[11px] us-muted italic">Low-pressure guardrails · Grace, Love, Family</p>
           </div>
           <button onclick="closeGuideModal()" class="text-xs us-muted hover:opacity-80 px-1.5 py-0.5">✕</button>
         </div>
@@ -485,7 +477,7 @@
         <div class="space-y-3 text-xs leading-relaxed">
           <div class="rounded-xl us-bg border us-border p-3 space-y-1">
             <div class="font-semibold us-accent-text">1. Shared Memory Aid, Not a Scorekeeper</div>
-            <p class="us-muted">Log facts and requests neutrally with timestamps and one-tap <strong class="us-fg">Got It</strong> confirmations—never as courtroom evidence. Use separate 4-digit PINs to respect each other’s space.</p>
+            <p class="us-muted">Log facts and requests neutrally with timestamps and one-tap <strong class="us-fg">Got It</strong> confirmations—never as courtroom evidence. Use separate 4-digit PINs so everyone has their own view.</p>
           </div>
 
           <div class="rounded-xl us-bg border us-border p-3 space-y-1">
@@ -500,7 +492,7 @@
 
           <div class="rounded-xl us-bg border us-border p-3 space-y-1">
             <div class="font-semibold us-accent-text">4. Keep It Simple &amp; Human</div>
-            <p class="us-muted">Feelings first, solutions second. Stick to one issue at a time, use “I” statements, and never try to settle heavy things over text or when either of you is flooded.</p>
+            <p class="us-muted">Feelings first, solutions second. Stick to one issue at a time, use “I” statements, and never try to settle heavy things over text or when anyone is flooded.</p>
           </div>
         </div>
 
@@ -508,19 +500,19 @@
       </div>
     </div>
 
-    <!-- Partner Names, Colors & Settings Modal -->
+    <!-- Space Names, Colors & Settings Modal -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
       <div class="w-full max-w-sm rounded-2xl border us-border us-card p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between">
-          <h3 class="font-serif-display text-lg font-bold us-fg">Partner Settings</h3>
+          <h3 class="font-serif-display text-lg font-bold us-fg">Space Settings</h3>
           <button onclick="closeSettingsModal()" class="text-xs us-muted hover:opacity-80">✕</button>
         </div>
 
         <div class="space-y-2 pb-3 border-b us-border">
-          <label class="block text-xs font-semibold us-muted">Couple Icon Photo</label>
+          <label class="block text-xs font-semibold us-muted">Space Icon Photo</label>
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-xl border us-accent-border-soft us-bg overflow-hidden flex items-center justify-center shrink-0">
-              <img id="settingsPhotoPreview" src="" alt="Couple preview" class="hidden w-full h-full object-cover" />
+              <img id="settingsPhotoPreview" src="" alt="Space preview" class="hidden w-full h-full object-cover" />
               <span id="settingsPhotoFallback" class="font-serif-display text-sm font-bold us-accent-text">US</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
@@ -530,19 +522,21 @@
           </div>
         </div>
 
-        <div class="space-y-2 pb-3 border-b us-border">
-          <label class="block text-xs font-semibold us-muted">Partner 1 Name &amp; Color Scheme</label>
-          <input id="settingsNameP1" type="text" maxlength="24" oninput="updatePartnerName('p1', this.value)"
-            class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
-          <div id="swatchesP1" class="flex flex-wrap gap-1.5 pt-1"></div>
+        <div class="flex items-center justify-between pb-3 border-b us-border">
+          <div>
+            <div class="text-xs font-semibold us-fg">People in Space</div>
+            <div class="text-[11px] us-muted">Add or remove people (2–6)</div>
+          </div>
+          <div class="inline-flex items-center gap-2">
+            <button type="button" id="settingsCountMinus" onclick="changeSpaceMemberCount(-1)"
+              class="w-7 h-7 rounded-lg border us-border us-bg flex items-center justify-center text-sm font-bold us-fg hover:opacity-80">−</button>
+            <span id="settingsCountLabel" class="font-mono text-sm font-bold us-accent-text w-4 text-center">2</span>
+            <button type="button" id="settingsCountPlus" onclick="changeSpaceMemberCount(1)"
+              class="w-7 h-7 rounded-lg border us-border us-bg flex items-center justify-center text-sm font-bold us-fg hover:opacity-80">+</button>
+          </div>
         </div>
 
-        <div class="space-y-2 pb-3 border-b us-border">
-          <label class="block text-xs font-semibold us-muted">Partner 2 Name &amp; Color Scheme</label>
-          <input id="settingsNameP2" type="text" maxlength="24" oninput="updatePartnerName('p2', this.value)"
-            class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
-          <div id="swatchesP2" class="flex flex-wrap gap-1.5 pt-1"></div>
-        </div>
+        <div id="settingsMembersList" class="space-y-3"></div>
 
         <div class="space-y-2 pb-3 border-b us-border">
           <div class="flex items-center justify-between gap-2">
@@ -553,7 +547,7 @@
             Enable Phone Notifications
           </button>
           <p class="text-xs us-muted leading-snug">
-            Alerts your partner on Quick Drops, Tasks, Got It, 0% NOT TODAY, and Safe Timeouts. On iPhone, tap Share → Add to Home Screen first.
+            Alerts everyone else in this space on Quick Drops, Tasks, Got It, 0% NOT TODAY, and Safe Timeouts. On iPhone, tap Share → Add to Home Screen first.
           </p>
         </div>
 
@@ -569,10 +563,10 @@
         <div class="flex flex-col gap-2">
           <button onclick="closeSettingsModal()" class="us-accent-btn w-full rounded-xl py-2 text-xs font-semibold transition-opacity">Save &amp; Done</button>
           <button onclick="closeSettingsModal(); signOutToEntry();" class="w-full rounded-xl border us-border us-muted hover:opacity-80 py-2 text-xs font-medium transition-opacity">
-            Sign Out / Switch Couple Space
+            Sign Out / Switch Space
           </button>
           <button type="button" onclick="deleteCurrentSpace()" class="w-full rounded-xl border border-red-500/60 bg-red-500/10 text-red-500 hover:bg-red-500/20 py-2 text-xs font-semibold transition-colors">
-            Delete Couple Space Permanently
+            Delete Space Permanently
           </button>
         </div>
       </div>
@@ -594,12 +588,7 @@
 
         <div class="space-y-1.5">
           <label class="block text-xs font-semibold us-muted">For</label>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            <button type="button" onclick="setEditAssignee('together')" data-eassignee="together" class="eassignee-btn px-3 py-1 rounded-full border us-border">Together</button>
-            <button type="button" onclick="setEditAssignee('either')" data-eassignee="either" class="eassignee-btn px-3 py-1 rounded-full border us-border">Either</button>
-            <button type="button" onclick="setEditAssignee('p1')" data-eassignee="p1" id="editAssignP1" class="eassignee-btn px-3 py-1 rounded-full border us-border">Partner 1</button>
-            <button type="button" onclick="setEditAssignee('p2')" data-eassignee="p2" id="editAssignP2" class="eassignee-btn px-3 py-1 rounded-full border us-border">Partner 2</button>
-          </div>
+          <div id="editAssigneeWrap" class="flex flex-wrap gap-1.5 text-xs"></div>
         </div>
 
         <div class="space-y-1.5">
@@ -752,20 +741,60 @@
       return 'US-' + Math.floor(1000 + Math.random() * 9000);
     }
 
+    const MAX_PEOPLE = 6;
+    const MIN_PEOPLE = 2;
+
+    function personDefaultName(id) {
+      const n = String(id || '').replace(/^p/, '');
+      return n ? `Person ${n}` : 'Person';
+    }
+
+    function getMemberIds(count = state?.memberCount) {
+      const c = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, Number(count) || MIN_PEOPLE));
+      return Array.from({ length: c }, (_, i) => `p${i + 1}`);
+    }
+
+    function detectMemberCount(data) {
+      if (data?.memberCount) {
+        return Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, Number(data.memberCount) || MIN_PEOPLE));
+      }
+      const keys = Object.keys(data?.partners || {}).filter(k => /^p[1-6]$/.test(k));
+      return Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, keys.length || MIN_PEOPLE));
+    }
+
+    function ensureMembers(targetState, count) {
+      const c = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, Number(count ?? targetState.memberCount) || MIN_PEOPLE));
+      targetState.memberCount = c;
+      if (!targetState.partners) targetState.partners = {};
+      if (!targetState.grace) targetState.grace = {};
+      if (!targetState.pinHashes) targetState.pinHashes = {};
+      if (!targetState.pushSubs) targetState.pushSubs = {};
+      getMemberIds(c).forEach((id) => {
+        if (!targetState.partners[id]) targetState.partners[id] = { name: personDefaultName(id), color: 'bw' };
+        if (!targetState.partners[id].color) targetState.partners[id].color = 'bw';
+        if (!targetState.grace[id]) targetState.grace[id] = { level: 'p100', note: '', updated: nowTime() };
+        if (targetState.pinHashes[id] === undefined) targetState.pinHashes[id] = '';
+        if (targetState.pushSubs[id] === undefined) targetState.pushSubs[id] = null;
+      });
+      if (!getMemberIds(c).includes(targetState.activeUser)) targetState.activeUser = 'p1';
+      return targetState;
+    }
+
     function defaultState() {
-      return {
+      return ensureMembers({
         theme: 'dark',
         signedIn: false,
         localOnly: false,
         roomCode: 'US-8084',
         roomPinHash: '',
         pinHash: '',
+        memberCount: 2,
         pinHashes: { p1: '', p2: '' },
         activeUser: 'p1',
         couplePhoto: null,
         partners: {
-          p1: { name: 'Partner 1', color: 'bw' },
-          p2: { name: 'Partner 2', color: 'bw' }
+          p1: { name: 'Person 1', color: 'bw' },
+          p2: { name: 'Person 2', color: 'bw' }
         },
         tab: 'drops',
         addMode: 'drop',
@@ -779,8 +808,9 @@
         drops: [],
         tasks: [],
         timeout: null,
-        repairs: []
-      };
+        repairs: [],
+        pushSubs: { p1: null, p2: null }
+      }, 2);
     }
 
     let state = (() => {
@@ -789,36 +819,53 @@
         if (!saved) return defaultState();
         const parsed = JSON.parse(saved);
         const base = defaultState();
-        return Object.assign(base, parsed, {
-          partners: {
-            p1: Object.assign(base.partners.p1, parsed.partners?.p1 || {}),
-            p2: Object.assign(base.partners.p2, parsed.partners?.p2 || {})
-          },
-          pinHashes: Object.assign({ p1: '', p2: '' }, parsed.pinHashes || {})
+        const merged = Object.assign(base, parsed, {
+          partners: Object.assign({}, base.partners, parsed.partners || {}),
+          grace: Object.assign({}, base.grace, parsed.grace || {}),
+          pinHashes: Object.assign({}, base.pinHashes, parsed.pinHashes || {}),
+          pushSubs: Object.assign({}, base.pushSubs, parsed.pushSubs || {})
         });
+        return ensureMembers(merged, detectMemberCount(parsed));
       } catch {
         return defaultState();
       }
     })();
 
     let authTab = 'create';
+    let createCount = 2;
     let createRole = 'p1';
+    let createDrafts = {};
+    let joinCount = 2;
     let joinRole = 'p2';
+    let joinPreviewNames = {};
+    let joinLookupTimer = null;
 
     function getSharedPayload() {
+      const ids = getMemberIds(state.memberCount);
+      const partners = {};
+      const grace = {};
+      const pinHashes = {};
+      const pushSubs = {};
+      ids.forEach((id) => {
+        partners[id] = state.partners[id] || { name: personDefaultName(id), color: 'bw' };
+        grace[id] = state.grace[id] || { level: 'p100', note: '', updated: nowTime() };
+        pinHashes[id] = state.pinHashes?.[id] || '';
+        pushSubs[id] = state.pushSubs?.[id] || null;
+      });
       return {
         roomCode: state.roomCode,
         roomPinHash: state.roomPinHash || '',
         pinHash: state.pinHash || '',
-        pinHashes: state.pinHashes || { p1: '', p2: '' },
+        memberCount: state.memberCount || 2,
+        pinHashes,
         couplePhoto: state.couplePhoto || null,
-        partners: state.partners,
-        grace: state.grace,
+        partners,
+        grace,
         drops: state.drops,
         tasks: state.tasks,
         timeout: state.timeout,
         repairs: state.repairs,
-        pushSubs: state.pushSubs || { p1: null, p2: null },
+        pushSubs,
         lastAlert: state.lastAlert || null,
         updatedAt: Date.now()
       };
@@ -859,12 +906,15 @@
         state.couplePhoto = data.couplePhoto ?? null;
         if (data.partners) state.partners = data.partners;
         if (data.grace) state.grace = data.grace;
+        if (data.pinHashes) state.pinHashes = data.pinHashes;
+        state.memberCount = detectMemberCount(data);
         state.drops = Array.isArray(data.drops) ? data.drops : [];
         state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
         state.timeout = data.timeout ?? null;
         state.repairs = Array.isArray(data.repairs) ? data.repairs : [];
-        state.pushSubs = Object.assign({ p1: null, p2: null }, data.pushSubs || {});
+        state.pushSubs = Object.assign({}, data.pushSubs || {});
         state.lastAlert = data.lastAlert || null;
+        ensureMembers(state, state.memberCount);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         render();
       }, (err) => {
@@ -912,7 +962,7 @@
         showToast('On iPhone: tap Share → Add to Home Screen first');
         return;
       }
-      if (!state.pushSubs) state.pushSubs = { p1: null, p2: null };
+      if (!state.pushSubs) state.pushSubs = {};
 
       try {
         const reg = await navigator.serviceWorker.ready;
@@ -948,21 +998,24 @@
     };
 
     async function notifyPartner(title, body) {
-      const other = state.activeUser === 'p1' ? 'p2' : 'p1';
       state.lastAlert = { title, body, from: state.activeUser, at: Date.now() };
       save(true);
 
-      const partnerSub = state.pushSubs?.[other];
-      if (!partnerSub || !partnerSub.endpoint || !isPushWorkerConfigured()) return;
-      try {
-        await fetch(PUSH_WORKER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscription: partnerSub })
-        });
-      } catch (err) {
-        console.warn('Push dispatch error:', err);
-      }
+      if (!isPushWorkerConfigured()) return;
+      const otherIds = getMemberIds(state.memberCount).filter(id => id !== state.activeUser);
+      await Promise.all(otherIds.map(async (id) => {
+        const sub = state.pushSubs?.[id];
+        if (!sub || !sub.endpoint) return;
+        try {
+          await fetch(PUSH_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subscription: sub })
+          });
+        } catch (err) {
+          console.warn('Push dispatch error:', err);
+        }
+      }));
     }
 
     function resolveColor(key) {
@@ -983,8 +1036,8 @@
 
     function pName(id) {
       if (id === 'together') return 'Together';
-      if (id === 'either') return 'Either';
-      return (state.partners[id]?.name || (id === 'p1' ? 'Partner 1' : 'Partner 2')).trim() || (id === 'p1' ? 'Partner 1' : 'Partner 2');
+      if (id === 'either') return 'Anyone';
+      return (state.partners[id]?.name || personDefaultName(id)).trim() || personDefaultName(id);
     }
 
     function pColor(id) {
@@ -1049,38 +1102,92 @@
       showToast(state.theme === 'dark' ? 'Dark Mode (Black)' : 'Light Mode (White)');
     };
 
+    function captureCreateDrafts() {
+      getMemberIds(createCount).forEach((id) => {
+        const nameEl = document.getElementById(`create_${id}_name`);
+        const pinEl = document.getElementById(`create_${id}_pin`);
+        if (nameEl || pinEl) {
+          createDrafts[id] = {
+            name: nameEl ? nameEl.value : (createDrafts[id]?.name || ''),
+            pin: pinEl ? pinEl.value : (createDrafts[id]?.pin || '')
+          };
+        }
+      });
+    }
+
     window.setAuthTab = (tab) => { authTab = tab; renderAuth(); };
-    window.setCreateRole = (role) => { createRole = role; renderAuth(); };
+    window.setCreateRole = (role) => { captureCreateDrafts(); createRole = role; renderAuth(); };
     window.setJoinRole = (role) => { joinRole = role; renderAuth(); };
     window.fillRandomCode = () => { document.getElementById('createCodeInput').value = genRoomCode(); };
 
+    window.changeCreateCount = (delta) => {
+      captureCreateDrafts();
+      createCount = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, createCount + delta));
+      if (!getMemberIds(createCount).includes(createRole)) createRole = 'p1';
+      renderAuth();
+    };
+
+    window.changeJoinCount = (delta) => {
+      joinCount = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, joinCount + delta));
+      if (!getMemberIds(joinCount).includes(joinRole)) joinRole = 'p1';
+      renderAuth();
+    };
+
+    window.lookupJoinRoom = () => {
+      clearTimeout(joinLookupTimer);
+      joinLookupTimer = setTimeout(async () => {
+        const code = sanitizeCode(document.getElementById('joinCodeInput')?.value || '');
+        if (code.length < 3 || !cloudConnected || !db || !rtdbOps) return;
+        try {
+          const snap = await rtdbOps.get(rtdbOps.ref(db, `us_spaces/${code}`));
+          if (!snap.exists()) return;
+          const data = snap.val();
+          if (!data) return;
+          const c = detectMemberCount(data);
+          joinCount = c;
+          joinPreviewNames = {};
+          getMemberIds(c).forEach((id) => {
+            joinPreviewNames[id] = data.partners?.[id]?.name || personDefaultName(id);
+          });
+          if (!getMemberIds(joinCount).includes(joinRole)) joinRole = 'p1';
+          renderAuth();
+        } catch {}
+      }, 350);
+    };
+
     window.handleCreateSpace = async (e) => {
       e.preventDefault();
+      captureCreateDrafts();
       const code = sanitizeCode(document.getElementById('createCodeInput').value);
       const roomPin = document.getElementById('createRoomPin').value.trim();
-      const pin1 = document.getElementById('createP1Pin').value.trim();
-      const pin2 = document.getElementById('createP2Pin').value.trim();
       if (code.length < 3) { showToast('Room code must be at least 3 characters'); return; }
       if (!/^\d{4}$/.test(roomPin)) { showToast('Enter a 4-digit Room PIN'); return; }
-      if (!/^\d{4}$/.test(pin1) || !/^\d{4}$/.test(pin2)) {
-        showToast('Enter a 4-digit personal PIN for both Partner 1 and Partner 2');
-        return;
+
+      const ids = getMemberIds(createCount);
+      const pins = {};
+      const names = {};
+      for (const id of ids) {
+        const pin = (document.getElementById(`create_${id}_pin`)?.value || '').trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showToast(`Enter a 4-digit personal PIN for ${personDefaultName(id)}`);
+          return;
+        }
+        pins[id] = pin;
+        names[id] = (document.getElementById(`create_${id}_name`)?.value || '').trim() || personDefaultName(id);
       }
 
-      const [roomPinHash, hash1, hash2] = await Promise.all([
-        sha256(`${code}:room:${roomPin}`),
-        sha256(`${code}:p1:${pin1}`),
-        sha256(`${code}:p2:${pin2}`)
-      ]);
-      const n1 = document.getElementById('createP1Name').value.trim() || 'Partner 1';
-      const n2 = document.getElementById('createP2Name').value.trim() || 'Partner 2';
+      const roomPinHash = await sha256(`${code}:room:${roomPin}`);
+      const pinHashes = {};
+      for (const id of ids) {
+        pinHashes[id] = await sha256(`${code}:${id}:${pins[id]}`);
+      }
 
       if (cloudConnected && db && rtdbOps) {
         try {
           const spaceRef = rtdbOps.ref(db, `us_spaces/${code}`);
           const existing = await rtdbOps.get(spaceRef);
           if (existing.exists()) {
-            showToast(`Code "${code}" is already taken — try another or Join Couple`);
+            showToast(`Code "${code}" is already taken — try another or Join Space`);
             return;
           }
         } catch (err) {
@@ -1089,22 +1196,22 @@
         }
       }
 
-      const fresh = defaultState();
+      const fresh = ensureMembers(defaultState(), createCount);
       fresh.theme = state.theme;
       fresh.signedIn = true;
       fresh.localOnly = !cloudConnected;
       fresh.roomCode = code;
       fresh.roomPinHash = roomPinHash;
-      fresh.pinHashes = { p1: hash1, p2: hash2 };
-      fresh.activeUser = createRole;
-      fresh.partners.p1.name = n1;
-      fresh.partners.p2.name = n2;
+      fresh.memberCount = createCount;
+      fresh.pinHashes = pinHashes;
+      fresh.activeUser = ids.includes(createRole) ? createRole : 'p1';
+      ids.forEach((id) => { fresh.partners[id].name = names[id]; });
       state = fresh;
 
       save(true);
       if (cloudConnected) subscribeToRoom(code);
       render();
-      showToast(`Couple space ${code} created!`);
+      showToast(`Space ${code} created (${createCount} people)!`);
     };
 
     window.handleJoinSpace = async (e) => {
@@ -1127,7 +1234,7 @@
         try {
           const spaceRef = rtdbOps.ref(db, `us_spaces/${code}`);
           const snap = await rtdbOps.get(spaceRef);
-          if (!snap.exists()) { showToast(`No couple space found for "${code}"`); return; }
+          if (!snap.exists()) { showToast(`No space found for "${code}"`); return; }
           const data = snap.val();
 
           if (data.roomPinHash && data.roomPinHash !== roomPinHash) {
@@ -1135,10 +1242,16 @@
             return;
           }
 
+          const count = detectMemberCount(data);
+          if (!getMemberIds(count).includes(joinRole)) {
+            showToast(`This space currently has ${count} people — select Person 1–${count}`);
+            return;
+          }
+
           const expectedRoleHash = data.pinHashes?.[joinRole];
           if (expectedRoleHash) {
             if (expectedRoleHash !== rolePinHash) {
-              showToast(`Incorrect Personal PIN for ${data.partners?.[joinRole]?.name || (joinRole === 'p1' ? 'Partner 1' : 'Partner 2')}`);
+              showToast(`Incorrect Personal PIN for ${data.partners?.[joinRole]?.name || personDefaultName(joinRole)}`);
               return;
             }
           } else if (data.pinHash && data.pinHash !== legacyPinHash) {
@@ -1146,17 +1259,23 @@
             return;
           }
 
-          state = Object.assign(defaultState(), data, {
+          state = ensureMembers(Object.assign(defaultState(), data, {
             theme: state.theme,
             signedIn: true,
             localOnly: false,
             roomCode: code,
+            memberCount: count,
             activeUser: joinRole,
             drops: Array.isArray(data.drops) ? data.drops : [],
             tasks: Array.isArray(data.tasks) ? data.tasks : [],
             repairs: Array.isArray(data.repairs) ? data.repairs : []
-          });
-          save(false);
+          }), count);
+          if (!state.pinHashes[joinRole]) {
+            state.pinHashes[joinRole] = rolePinHash;
+            save(true);
+          } else {
+            save(false);
+          }
           subscribeToRoom(code);
           render();
           showToast(`Signed in to ${code}`);
@@ -1173,6 +1292,7 @@
           showToast('Incorrect Personal 4-digit PIN');
           return;
         }
+        state = ensureMembers(state, Math.max(state.memberCount || 2, joinCount));
         state.roomCode = code;
         state.roomPinHash = roomPinHash;
         state.pinHashes[joinRole] = rolePinHash;
@@ -1314,21 +1434,21 @@
     let editingAssignee = 'either';
 
     function renderEditAssignees() {
-      document.getElementById('editAssignP1').textContent = pName('p1');
-      document.getElementById('editAssignP2').textContent = pName('p2');
-      document.querySelectorAll('.eassignee-btn').forEach(btn => {
-        const active = btn.dataset.eassignee === editingAssignee;
-        const col = pColor(btn.dataset.eassignee);
-        if (active) {
-          btn.style.background = col.bg;
-          btn.style.color = col.fg;
-          btn.style.borderColor = col.hex;
-        } else {
-          btn.style.background = 'transparent';
-          btn.style.color = 'var(--us-muted)';
-          btn.style.borderColor = 'var(--us-border)';
-        }
-      });
+      const wrap = document.getElementById('editAssigneeWrap');
+      if (!wrap) return;
+      const opts = [
+        { id: 'together', label: 'Together' },
+        { id: 'either', label: 'Anyone' },
+        ...getMemberIds(state.memberCount).map(id => ({ id, label: pName(id) }))
+      ];
+      wrap.innerHTML = opts.map(o => {
+        const active = o.id === editingAssignee;
+        const col = pColor(o.id);
+        const style = active
+          ? `background:${col.bg}; color:${col.fg}; border-color:${col.hex};`
+          : `background:transparent; color:var(--us-muted); border-color:var(--us-border);`;
+        return `<button type="button" onclick="setEditAssignee('${o.id}')" data-eassignee="${o.id}" class="eassignee-btn px-3 py-1 rounded-full border" style="${style}">${escapeHtml(o.label)}</button>`;
+      }).join('');
     }
 
     window.setEditAssignee = (who) => {
@@ -1475,8 +1595,7 @@
       const openTasks = state.tasks.filter(t => !t.done);
       const lines = [
         `US — Unified Source (${state.roomCode})`,
-        `${pName('p1')}: ${(GRACE_LEVELS[state.grace.p1.level] || GRACE_LEVELS.p100).pct}`,
-        `${pName('p2')}: ${(GRACE_LEVELS[state.grace.p2.level] || GRACE_LEVELS.p100).pct}`,
+        ...getMemberIds(state.memberCount).map(id => `${pName(id)}: ${(GRACE_LEVELS[state.grace[id]?.level] || GRACE_LEVELS.p100).pct}`),
         '',
         `Quick Drops (${unseen.length} waiting for "Got It"):`,
         ...state.drops.slice(0, 5).map(d => `- [${pName(d.author)} ${d.createdAt}] ${d.text} ${d.seenBy ? '(✓ Got It)' : '(Unseen)'}`),
@@ -1492,8 +1611,8 @@
     window.openSyncModal = () => {
       document.getElementById('syncModalCode').textContent = state.roomCode;
       document.getElementById('syncModalStatus').textContent = (cloudConnected && !state.localOnly)
-        ? 'Live two-phone sync is active! Everything saved here syncs in real time between both phones.'
-        : 'Currently running in Local Mode on this device. Paste your free Firebase config into firebase-config.js to turn on live two-phone sync.';
+        ? `Live sync is active for ${state.memberCount || 2} people! Everything saved here syncs in real time across every phone in this space.`
+        : 'Currently running in Local Mode on this device. Paste your free Firebase config into firebase-config.js to turn on live sync.';
       document.getElementById('syncModal').classList.remove('hidden');
     };
     window.closeSyncModal = () => document.getElementById('syncModal').classList.add('hidden');
@@ -1507,14 +1626,45 @@
     window.closeGuideModal = () => document.getElementById('guideModal').classList.add('hidden');
 
     window.openSettingsModal = () => {
-      document.getElementById('settingsNameP1').value = state.partners.p1.name;
-      document.getElementById('settingsNameP2').value = state.partners.p2.name;
-      renderSettingsSwatches();
+      renderSettingsMembers();
       renderCouplePhoto();
       document.getElementById('settingsModal').classList.remove('hidden');
     };
     window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
     window.triggerPhotoUpload = () => document.getElementById('couplePhotoInput').click();
+
+    window.changeSpaceMemberCount = (delta) => {
+      const current = state.memberCount || 2;
+      const next = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, current + delta));
+      if (next === current) return;
+      if (next < current) {
+        const removedId = `p${current}`;
+        if (state.activeUser === removedId) {
+          showToast(`Switch off ${pName(removedId)} before removing them`);
+          return;
+        }
+      }
+      ensureMembers(state, next);
+      save(true);
+      renderSettingsMembers();
+      render();
+      showToast(next > current ? `Added ${pName('p' + next)} (${next} people in space)` : `Space set to ${next} people`);
+    };
+
+    window.updateMemberPin = async (id) => {
+      const input = document.getElementById(`settingsPin_${id}`);
+      const newPin = (input?.value || '').trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        showToast('Enter a valid 4-digit PIN');
+        return;
+      }
+      if (!state.pinHashes) state.pinHashes = {};
+      state.pinHashes[id] = await sha256(`${state.roomCode}:${id}:${newPin}`);
+      input.value = '';
+      save(true);
+      renderSettingsMembers();
+      showToast(`✓ PIN set for ${pName(id)}`);
+    };
 
     window.handlePhotoUpload = (event) => {
       const file = event.target.files?.[0];
@@ -1535,7 +1685,7 @@
           state.couplePhoto = canvas.toDataURL('image/jpeg', 0.82);
           save(true);
           renderCouplePhoto();
-          showToast('♥ Couple photo updated');
+          showToast('♥ Space photo updated');
         };
         img.src = e.target.result;
       };
@@ -1547,20 +1697,22 @@
       state.couplePhoto = null;
       save(true);
       renderCouplePhoto();
-      showToast('Couple photo removed');
+      showToast('Space photo removed');
     };
 
     window.updatePartnerName = (id, value) => {
-      state.partners[id].name = value || (id === 'p1' ? 'Partner 1' : 'Partner 2');
+      if (!state.partners[id]) state.partners[id] = { name: personDefaultName(id), color: 'bw' };
+      state.partners[id].name = value || personDefaultName(id);
       save(true);
       render();
     };
 
     window.setPersonColor = (id, colorKey) => {
+      if (!state.partners[id]) state.partners[id] = { name: personDefaultName(id), color: 'bw' };
       state.partners[id].color = colorKey;
       save(true);
       render();
-      renderSettingsSwatches();
+      renderSettingsMembers();
       showToast(`${pName(id)}’s scheme: ${PERSON_COLORS[colorKey].label}`);
     };
 
@@ -1571,7 +1723,7 @@
         showToast('Enter a valid 4-digit PIN');
         return;
       }
-      if (!state.pinHashes) state.pinHashes = { p1: '', p2: '' };
+      if (!state.pinHashes) state.pinHashes = {};
       state.pinHashes[state.activeUser] = await sha256(`${state.roomCode}:${state.activeUser}:${newPin}`);
       input.value = '';
       save(true);
@@ -1579,7 +1731,7 @@
     };
 
     window.deleteCurrentSpace = async () => {
-      const typed = prompt(`Type "${state.roomCode}" to permanently delete this couple space and all its logs:`);
+      const typed = prompt(`Type "${state.roomCode}" to permanently delete this space and all its logs:`);
       if (!typed || sanitizeCode(typed) !== state.roomCode) {
         if (typed !== null) showToast('Room code did not match — cancelled');
         return;
@@ -1600,7 +1752,7 @@
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       window.closeSettingsModal();
       render();
-      showToast(`Deleted couple space ${deletedCode}`);
+      showToast(`Deleted space ${deletedCode}`);
     };
 
     window.showToast = showToast;
@@ -1626,14 +1778,23 @@
       }
     }
 
-    function renderSettingsSwatches() {
-      ['p1', 'p2'].forEach(id => {
-        const el = document.getElementById(id === 'p1' ? 'swatchesP1' : 'swatchesP2');
-        if (!el) return;
-        const current = state.partners[id].color;
-        el.innerHTML = Object.keys(PERSON_COLORS).map(key => {
+    function renderSettingsMembers() {
+      const count = state.memberCount || 2;
+      const countLbl = document.getElementById('settingsCountLabel');
+      const minusBtn = document.getElementById('settingsCountMinus');
+      const plusBtn = document.getElementById('settingsCountPlus');
+      if (countLbl) countLbl.textContent = String(count);
+      if (minusBtn) minusBtn.disabled = count <= MIN_PEOPLE;
+      if (plusBtn) plusBtn.disabled = count >= MAX_PEOPLE;
+
+      const wrap = document.getElementById('settingsMembersList');
+      if (!wrap) return;
+      wrap.innerHTML = getMemberIds(count).map((id) => {
+        const currentColor = state.partners[id]?.color || 'bw';
+        const hasPin = Boolean(state.pinHashes?.[id]);
+        const swatches = Object.keys(PERSON_COLORS).map(key => {
           const c = resolveColor(key);
-          const selected = current === key;
+          const selected = currentColor === key;
           return `
             <button type="button" onclick="setPersonColor('${id}', '${key}')" title="${c.label}"
               class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border transition-all"
@@ -1643,7 +1804,25 @@
             </button>
           `;
         }).join('');
-      });
+        return `
+          <div class="space-y-2 pb-3 border-b us-border">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-semibold us-muted">${personDefaultName(id)} Name &amp; Color Scheme</label>
+              ${id === state.activeUser ? '<span class="text-[11px] us-accent-text font-semibold">You</span>' : ''}
+            </div>
+            <input type="text" maxlength="24" value="${escapeHtml(state.partners[id]?.name || personDefaultName(id))}" oninput="updatePartnerName('${id}', this.value)"
+              class="us-input w-full rounded-xl border us-border us-bg px-3 py-2 text-xs us-fg" />
+            <div class="flex flex-wrap gap-1.5 pt-0.5">${swatches}</div>
+            ${!hasPin ? `
+              <div class="flex gap-1.5 pt-1">
+                <input id="settingsPin_${id}" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Set 4-digit PIN for ${personDefaultName(id)}"
+                  class="us-input flex-1 min-w-0 font-mono tracking-widest rounded-lg border us-border us-bg px-2.5 py-1.5 text-xs us-fg" />
+                <button type="button" onclick="updateMemberPin('${id}')" class="us-accent-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold shrink-0">Set PIN</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function escapeHtml(str) {
@@ -1659,12 +1838,50 @@
       document.getElementById('authFormCreate').classList.toggle('hidden', authTab !== 'create');
       document.getElementById('authFormJoin').classList.toggle('hidden', authTab !== 'join');
 
-      ['p1', 'p2'].forEach(r => {
-        const cBtn = document.getElementById(r === 'p1' ? 'createRoleP1' : 'createRoleP2');
-        const jBtn = document.getElementById(r === 'p1' ? 'joinRoleP1' : 'joinRoleP2');
-        cBtn.className = `py-2 rounded-xl border font-semibold transition-colors ${createRole === r ? 'us-accent-btn us-accent-border' : 'us-border us-muted'}`;
-        jBtn.className = `py-2 rounded-xl border font-semibold transition-colors ${joinRole === r ? 'us-accent-btn us-accent-border' : 'us-border us-muted'}`;
-      });
+      const cLabel = document.getElementById('createCountLabel');
+      const cMinus = document.getElementById('createCountMinus');
+      const cPlus = document.getElementById('createCountPlus');
+      if (cLabel) cLabel.textContent = String(createCount);
+      if (cMinus) cMinus.disabled = createCount <= MIN_PEOPLE;
+      if (cPlus) cPlus.disabled = createCount >= MAX_PEOPLE;
+
+      const cIds = getMemberIds(createCount);
+      const peopleGrid = document.getElementById('createPeopleGrid');
+      if (peopleGrid) {
+        peopleGrid.innerHTML = cIds.map((id) => {
+          const draft = createDrafts[id] || { name: '', pin: '' };
+          return `
+            <div class="space-y-1.5 rounded-xl border us-border us-bg p-2.5">
+              <label class="block font-semibold us-fg">${personDefaultName(id)}</label>
+              <input id="create_${id}_name" type="text" maxlength="24" value="${escapeHtml(draft.name)}" placeholder="Name (${personDefaultName(id)})"
+                class="us-input w-full rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
+              <input id="create_${id}_pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" value="${escapeHtml(draft.pin)}" placeholder="Personal PIN" required
+                class="us-input w-full font-mono tracking-widest rounded-lg border us-border us-card px-2.5 py-1.5 text-xs us-fg" />
+            </div>
+          `;
+        }).join('');
+      }
+
+      const cRoleGrid = document.getElementById('createRoleGrid');
+      if (cRoleGrid) {
+        cRoleGrid.innerHTML = cIds.map((id) => {
+          const active = createRole === id;
+          const lbl = (createDrafts[id]?.name || '').trim() || personDefaultName(id);
+          return `<button type="button" onclick="setCreateRole('${id}')" class="py-2 px-2 rounded-xl border font-semibold truncate transition-colors ${active ? 'us-accent-btn us-accent-border' : 'us-border us-muted'}">${escapeHtml(lbl)}</button>`;
+        }).join('');
+      }
+
+      const jLabel = document.getElementById('joinCountLabel');
+      if (jLabel) jLabel.textContent = String(joinCount);
+      const jIds = getMemberIds(joinCount);
+      const jRoleGrid = document.getElementById('joinRoleGrid');
+      if (jRoleGrid) {
+        jRoleGrid.innerHTML = jIds.map((id) => {
+          const active = joinRole === id;
+          const lbl = joinPreviewNames[id] || personDefaultName(id);
+          return `<button type="button" onclick="setJoinRole('${id}')" class="py-2 px-2 rounded-xl border font-semibold truncate transition-colors ${active ? 'us-accent-btn us-accent-border' : 'us-border us-muted'}">${escapeHtml(lbl)}</button>`;
+        }).join('');
+      }
     }
 
     function renderHeader() {
@@ -1687,8 +1904,9 @@
 
     function renderGrace() {
       const wrap = document.getElementById('graceCards');
-      wrap.innerHTML = ['p1', 'p2'].map(id => {
-        const g = state.grace[id];
+      const ids = getMemberIds(state.memberCount);
+      wrap.innerHTML = ids.map(id => {
+        const g = state.grace[id] || { level: 'p100', note: '', updated: nowTime() };
         const meta = GRACE_LEVELS[g.level] || GRACE_LEVELS.p100;
         const col = pColor(id);
         const isMe = id === state.activeUser;
@@ -1714,8 +1932,8 @@
         `;
       }).join('');
 
-      const eitherLow = state.grace.p1.level === 'p0' || state.grace.p2.level === 'p0';
-      document.getElementById('orHandoffBanner').classList.toggle('hidden', !eitherLow);
+      const anyZero = ids.some(id => state.grace[id]?.level === 'p0');
+      document.getElementById('orHandoffBanner').classList.toggle('hidden', !anyZero);
     }
 
     function renderAddControls() {
@@ -1724,8 +1942,19 @@
       const assignWrap = document.getElementById('assigneeWrap');
       const input = document.getElementById('quickInput');
 
-      document.getElementById('assignBtnP1').textContent = pName('p1');
-      document.getElementById('assignBtnP2').textContent = pName('p2');
+      const opts = [
+        { id: 'together', label: 'Together' },
+        { id: 'either', label: 'Anyone' },
+        ...getMemberIds(state.memberCount).map(id => ({ id, label: pName(id) }))
+      ];
+      assignWrap.innerHTML = `<span class="us-muted">For:</span>` + opts.map(o => {
+        const active = o.id === state.assignee;
+        const col = pColor(o.id);
+        const style = active
+          ? `background:${col.bg}; color:${col.fg}; border-color:${col.hex};`
+          : `background:transparent; color:var(--us-muted); border-color:var(--us-border);`;
+        return `<button type="button" onclick="setAssignee('${o.id}')" data-assignee="${o.id}" class="assignee-btn px-2.5 py-0.5 rounded-full border" style="${style}">${escapeHtml(o.label)}</button>`;
+      }).join('');
 
       dropBtn.className = `px-3 py-1 rounded-full font-medium transition-colors ${state.addMode === 'drop' ? 'us-accent-btn' : 'us-muted'}`;
       taskBtn.className = `px-3 py-1 rounded-full font-medium transition-colors ${state.addMode === 'task' ? 'us-accent-btn' : 'us-muted'}`;
@@ -1737,20 +1966,6 @@
       input.placeholder = state.addMode === 'drop'
         ? 'Drop what was said or where something is...'
         : 'Add a clear, kind task or request...';
-
-      document.querySelectorAll('.assignee-btn').forEach(btn => {
-        const active = btn.dataset.assignee === state.assignee;
-        const col = pColor(btn.dataset.assignee);
-        if (active) {
-          btn.style.background = col.bg;
-          btn.style.color = col.fg;
-          btn.style.borderColor = col.hex;
-        } else {
-          btn.style.background = 'transparent';
-          btn.style.color = 'var(--us-muted)';
-          btn.style.borderColor = 'var(--us-border)';
-        }
-      });
     }
 
     function renderTabs() {
@@ -1811,7 +2026,7 @@
                     ✓ Got It · ${escapeHtml(pName(d.seenBy))} (${d.seenAt})
                    </button>`
                 : `<button onclick="toggleGotIt(${d.id})" class="inline-flex items-center gap-1 rounded-full ${isAuthor ? 'border us-border us-muted' : 'us-accent-btn'} px-3 py-1 text-xs font-semibold transition-opacity">
-                    ${isAuthor ? 'Waiting for partner…' : 'Tap “Got It” ✓'}
+                    ${isAuthor ? 'Waiting for confirmation…' : 'Tap “Got It” ✓'}
                    </button>`
               }
             </div>
@@ -1821,13 +2036,20 @@
     }
 
     function renderTasks() {
-      document.getElementById('taskFilterP1').textContent = pName('p1');
-      document.getElementById('taskFilterP2').textContent = pName('p2');
-
-      document.querySelectorAll('.tfilter-btn').forEach(btn => {
-        const active = btn.dataset.tfilter === state.taskFilter;
-        btn.className = `tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap transition-colors ${active ? 'us-accent-outline font-semibold' : 'us-border us-muted'}`;
-      });
+      const filterWrap = document.getElementById('taskFilterWrap');
+      const filters = [
+        { id: 'open', label: 'Open' },
+        { id: 'together', label: 'Together' },
+        ...getMemberIds(state.memberCount).map(id => ({ id, label: pName(id) })),
+        { id: 'done', label: 'Done' }
+      ];
+      if (!filters.some(f => f.id === state.taskFilter)) state.taskFilter = 'open';
+      if (filterWrap) {
+        filterWrap.innerHTML = filters.map(f => {
+          const active = f.id === state.taskFilter;
+          return `<button onclick="setTaskFilter('${f.id}')" data-tfilter="${f.id}" class="tfilter-btn px-2.5 py-1 rounded-lg border whitespace-nowrap transition-colors ${active ? 'us-accent-outline font-semibold' : 'us-border us-muted'}">${escapeHtml(f.label)}</button>`;
+        }).join('');
+      }
 
       const list = document.getElementById('tasksList');
       const filtered = state.tasks.filter(t => {
