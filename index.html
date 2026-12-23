@@ -203,6 +203,8 @@
           </button>
           <button onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light/Dark Mode"
             class="theme-toggle-btn w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-fg hover:opacity-80 transition-opacity"></button>
+          <button onclick="openGuideModal()" title="How We Use US" aria-label="How We Use US"
+            class="w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-muted hover:opacity-80 transition-opacity text-xs font-bold">?</button>
           <button onclick="openSettingsModal()" title="Names, Colors &amp; Settings" aria-label="Settings"
             class="w-8 h-8 rounded-full border us-border us-card flex items-center justify-center us-muted hover:opacity-80 transition-opacity">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -466,6 +468,43 @@
           <button onclick="copyRoomCode()" class="us-accent-btn flex-1 rounded-xl py-2 text-xs font-semibold transition-opacity">Copy Code</button>
           <button onclick="closeSyncModal()" class="rounded-xl border us-border px-4 py-2 text-xs us-muted hover:opacity-80">Close</button>
         </div>
+      </div>
+    </div>
+
+    <!-- How We Use US Quick-Guide Modal -->
+    <div id="guideModal" onclick="if(event.target===this) closeGuideModal()" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-2xl border us-border us-card p-5 space-y-4 shadow-xl max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif-display text-lg font-bold us-fg">How We Use US</h3>
+            <p class="text-[11px] us-muted italic">Low-pressure guardrails · Truth, Grace, Love</p>
+          </div>
+          <button onclick="closeGuideModal()" class="text-xs us-muted hover:opacity-80 px-1.5 py-0.5">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs leading-relaxed">
+          <div class="rounded-xl us-bg border us-border p-3 space-y-1">
+            <div class="font-semibold us-accent-text">1. Shared Memory Aid, Not a Scorekeeper</div>
+            <p class="us-muted">Log facts and requests neutrally with timestamps and one-tap <strong class="us-fg">Got It</strong> confirmations—never as courtroom evidence. Use separate 4-digit PINs to respect each other’s space.</p>
+          </div>
+
+          <div class="rounded-xl us-bg border us-border p-3 space-y-1">
+            <div class="font-semibold us-accent-text">2. Signal Bandwidth Early</div>
+            <p class="us-muted">Tap <strong class="us-fg">75%</strong>, <strong class="us-fg">50%</strong>, <strong class="us-fg">25%</strong>, or <strong class="us-fg">⚠️ 0% · NOT TODAY</strong> before things boil over. Let the meter trigger a breather via <strong class="us-fg">Safe Timeout &amp; Repair</strong> without having to debate it in the heat of the moment.</p>
+          </div>
+
+          <div class="rounded-xl us-bg border us-border p-3 space-y-1">
+            <div class="font-semibold us-accent-text">3. Pair OR &amp; BET for Resets &amp; Fun</div>
+            <p class="us-muted">Jump to <a href="https://or.hyfen8ed.com" target="_blank" rel="noopener" class="underline us-fg font-semibold">OR</a> for instant $0 trigger resets when stressed, and open <a href="https://bet.hyfen8ed.com" target="_blank" rel="noopener" class="underline us-fg font-semibold">BET</a> on calm days for free activities so your shared apps mean connection—not just chores.</p>
+          </div>
+
+          <div class="rounded-xl us-bg border us-border p-3 space-y-1">
+            <div class="font-semibold us-accent-text">4. Keep It Simple &amp; Human</div>
+            <p class="us-muted">Feelings first, solutions second. Stick to one issue at a time, use “I” statements, and never try to settle heavy things over text or when either of you is flooded.</p>
+          </div>
+        </div>
+
+        <button onclick="closeGuideModal()" class="us-accent-btn w-full rounded-xl py-2.5 text-xs font-semibold transition-opacity">Got It</button>
       </div>
     </div>
 
@@ -1463,6 +1502,9 @@
         .then(() => showToast(`✓ Code ${state.roomCode} copied`))
         .catch(() => showToast(`Room code: ${state.roomCode}`));
     };
+
+    window.openGuideModal = () => document.getElementById('guideModal').classList.remove('hidden');
+    window.closeGuideModal = () => document.getElementById('guideModal').classList.add('hidden');
 
     window.openSettingsModal = () => {
       document.getElementById('settingsNameP1').value = state.partners.p1.name;
