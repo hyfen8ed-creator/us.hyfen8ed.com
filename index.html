@@ -1508,47 +1508,92 @@
 
     let recognition = null;
     let listening = false;
+    let voiceBaseText = '';
     window.toggleVoiceInput = () => {
+      const input = document.getElementById('quickInput');
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
       if (!window.isSecureContext) {
-        showToast('Mic requires https:// — use keyboard mic until SSL finishes');
+        input?.focus();
+        showToast('Mic requires https:// — tap the mic on your keyboard');
         return;
       }
+
+      // Apple blocks webkitSpeechRecognition in iPhone Home Screen (standalone) PWAs
+      if (isIOS && isStandalone) {
+        input?.focus();
+        showToast('Apple blocks web mic in Home Screen apps — tap 🎙 on your iPhone keyboard');
+        return;
+      }
+
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { showToast('Voice input works in Chrome / Safari on your phone'); return; }
+      if (!SR) {
+        input?.focus();
+        showToast('Tap the 🎙 mic on your phone keyboard to dictate');
+        return;
+      }
+
       const btn = document.getElementById('micBtn');
-      if (listening && recognition) { recognition.stop(); return; }
+      if (listening && recognition) {
+        try { recognition.stop(); } catch {}
+        listening = false;
+        btn?.classList.remove('mic-listening', 'us-accent-text');
+        return;
+      }
+
       try {
+        if (recognition) {
+          try { recognition.abort(); } catch {}
+        }
+        voiceBaseText = (input?.value || '').trim();
         recognition = new SR();
-        recognition.lang = 'en-US';
-        recognition.interimResults = false;
+        recognition.lang = navigator.language || 'en-US';
+        recognition.interimResults = true;
         recognition.continuous = false;
+        recognition.maxAlternatives = 1;
+
         recognition.onstart = () => {
           listening = true;
-          btn.classList.add('mic-listening', 'us-accent-text');
-          showToast('Listening... speak now');
+          btn?.classList.add('mic-listening', 'us-accent-text');
+          showToast('Listening… speak now');
         };
         recognition.onresult = (event) => {
-          const transcript = event.results[0][0].transcript;
-          const input = document.getElementById('quickInput');
-          input.value = input.value ? `${input.value} ${transcript}` : transcript;
-          input.focus();
+          let spoken = '';
+          for (let i = 0; i < event.results.length; i++) {
+            spoken += event.results[i][0].transcript;
+          }
+          spoken = spoken.trim();
+          if (input && spoken) {
+            input.value = voiceBaseText ? `${voiceBaseText} ${spoken}` : spoken;
+            keepCursorInView(input);
+          }
         };
         recognition.onerror = (ev) => {
+          listening = false;
+          btn?.classList.remove('mic-listening', 'us-accent-text');
           if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-            showToast('Allow mic permission in your browser settings');
+            input?.focus();
+            showToast(isIOS
+              ? 'Enable Dictation in iOS Settings or tap 🎙 on your keyboard'
+              : 'Allow mic permission in your browser settings');
           } else if (ev.error === 'no-speech') {
             showToast('Didn’t catch any speech — tap mic and try again');
-          } else {
-            showToast(`Mic error: ${ev.error}`);
+          } else if (ev.error !== 'aborted') {
+            input?.focus();
+            showToast(`Mic unavailable (${ev.error}) — tap 🎙 on your keyboard`);
           }
         };
         recognition.onend = () => {
           listening = false;
-          btn.classList.remove('mic-listening', 'us-accent-text');
+          btn?.classList.remove('mic-listening', 'us-accent-text');
         };
         recognition.start();
       } catch (err) {
-        showToast('Could not start mic — check browser permissions');
+        listening = false;
+        btn?.classList.remove('mic-listening', 'us-accent-text');
+        input?.focus();
+        showToast('Tap the 🎙 mic on your keyboard to dictate');
       }
     };
 
