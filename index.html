@@ -873,15 +873,17 @@
     }
 
     async function pushToCloud() {
-      if (!cloudConnected || !db || !rtdbOps || !state.signedIn || state.localOnly || !state.roomCode) return;
+      if (!cloudConnected || !db || !rtdbOps || !state.signedIn || state.localOnly || !state.roomCode) return false;
       try {
         const spaceRef = rtdbOps.ref(db, `us_spaces/${state.roomCode}`);
         await rtdbOps.set(spaceRef, getSharedPayload());
+        return true;
       } catch (err) {
         console.warn('Cloud push error:', err);
         if (String(err).includes('PERMISSION_DENIED')) {
           showToast('Check Firebase Realtime DB Rules to allow read/write');
         }
+        return false;
       }
     }
 
@@ -895,13 +897,34 @@
       } catch {}
     }
 
+    function clearLocalSession(keepTheme = true) {
+      const themeKeep = keepTheme ? state.theme : 'dark';
+      state = defaultState();
+      state.theme = themeKeep;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        if (themeKeep !== 'dark') {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: themeKeep, signedIn: false }));
+        }
+      } catch {}
+      try {
+        if ('caches' in window) caches.delete('us-hyfen8ed-meta').catch(() => {});
+      } catch {}
+    }
+
     function subscribeToRoom(code) {
       if (!cloudConnected || !db || !rtdbOps) return;
       syncRoomMetaCache();
       if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
       const spaceRef = rtdbOps.ref(db, `us_spaces/${code}`);
       unsubSnapshot = rtdbOps.onValue(spaceRef, (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists()) {
+          if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+          clearLocalSession(true);
+          render();
+          showToast('This space was deleted — signed out');
+          return;
+        }
         const data = snap.val();
         if (!data) return;
         state.couplePhoto = data.couplePhoto ?? null;
@@ -1209,8 +1232,11 @@
       ids.forEach((id) => { fresh.partners[id].name = names[id]; });
       state = fresh;
 
-      save(true);
-      if (cloudConnected) subscribeToRoom(code);
+      save(false);
+      if (cloudConnected) {
+        const ok = await pushToCloud();
+        if (ok) subscribeToRoom(code);
+      }
       render();
       showToast(`Space ${code} created (${createCount} people)!`);
     };
@@ -1273,7 +1299,8 @@
           }), count);
           if (!state.pinHashes[joinRole]) {
             state.pinHashes[joinRole] = rolePinHash;
-            save(true);
+            save(false);
+            await pushToCloud();
           } else {
             save(false);
           }
@@ -1307,6 +1334,9 @@
     };
 
     window.enterQuickDemo = () => {
+      const themeKeep = state.theme;
+      state = defaultState();
+      state.theme = themeKeep;
       state.signedIn = true;
       state.localOnly = true;
       save(false);
@@ -1315,10 +1345,9 @@
 
     window.signOutToEntry = () => {
       if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
-      state.signedIn = false;
-      save(false);
+      clearLocalSession(true);
       render();
-      showToast('Signed out');
+      showToast('Signed out — local data cleared');
     };
 
     window.setActiveUser = (id) => {
@@ -1792,10 +1821,7 @@
           return;
         }
       }
-      const themeKeep = state.theme;
-      state = defaultState();
-      state.theme = themeKeep;
-      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      clearLocalSession(true);
       window.closeSettingsModal();
       render();
       showToast(`Deleted space ${deletedCode}`);
